@@ -3432,8 +3432,17 @@
                     if (!isHost) {
                         myNickName = sanitizeName(myNickName, getPlayerNameInput());
                         sendPacket({ type: 'HELLO_GUEST', name: myNickName });
+                        if (gameState && gameState.phase === 'waiting') {
+                            const myReady = myColor === 1 ? Boolean(gameState.blackReady) : Boolean(gameState.whiteReady);
+                            sendPacket({ type: 'PLAYER_READY', color: myColor, ready: myReady, name: myNickName });
+                        } else if (gameState && gameState.phase === 'finished' && localNextWaiting) {
+                            sendRematchStatusPacket();
+                        }
                     } else if (gameState) {
                         sendStateSync();
+                        if (gameState.phase === 'finished' && localNextWaiting) {
+                            sendRematchStatusPacket();
+                        }
                         renderCurrentScreen();
                     }
                 });
@@ -3522,18 +3531,42 @@
                         return;
                     }
                     if (isHost) {
-                        if (data.color === 1) gameState.blackReady = Boolean(data.ready);
+                        const targetColor = (data.color === 1 || data.color === 2)
+                            ? data.color
+                            : (gameState.hostColor === 1 ? 2 : 1);
+                        if (isValidPlayerNickname(data.name)) {
+                            const safeGuestName = sanitizeName(data.name, '');
+                            if (targetColor === 1) gameState.blackName = safeGuestName;
+                            else gameState.whiteName = safeGuestName;
+                        }
+                        if (targetColor === 1) gameState.blackReady = Boolean(data.ready);
                         else gameState.whiteReady = Boolean(data.ready);
                         checkBothReadyAndStartMatch();
                         sendStateSync();
                         renderCurrentScreen();
+                    } else {
+                        const targetColor = (data.color === 1 || data.color === 2)
+                            ? data.color
+                            : (gameState.hostColor === 1 ? 1 : 2);
+                        if (targetColor === 1) gameState.blackReady = Boolean(data.ready);
+                        else gameState.whiteReady = Boolean(data.ready);
+                        renderCurrentScreen();
+                        if (gameState.phase === 'waiting' || (gameState.phase === 'finished' && localNextWaiting)) {
+                            renderWaitingRoom();
+                        }
                     }
                     return;
                 }
                 if (data.type === 'SYNC_STATE' && data.state) {
                     const prevPhase = gameState ? gameState.phase : null;
-                    gameState = data.state;
+                    gameState = Object.assign({}, data.state, {
+                        blackReady: Boolean(data.state.blackReady),
+                        whiteReady: Boolean(data.state.whiteReady)
+                    });
                     myColor = isHost ? gameState.hostColor : (gameState.hostColor === 1 ? 2 : 1);
+                    if (data.rematchMeta) {
+                        applyRemoteRematchMeta(data.rematchMeta);
+                    }
                     if (prevPhase !== 'playing' && gameState.phase === 'playing') {
                         localNextWaiting = false;
                         localNextReady = false;
@@ -3546,6 +3579,9 @@
                         playSoundEffect('ready');
                     }
                     renderCurrentScreen();
+                    if (gameState.phase === 'waiting' || (gameState.phase === 'finished' && localNextWaiting)) {
+                        renderWaitingRoom();
+                    }
                     return;
                 }
                 if (data.type === 'RESIGN' && gameState && gameState.phase === 'playing') {
@@ -3979,20 +4015,32 @@
                     if (gameState.phase === 'finished' && localNextWaiting) {
                         localNextReady = !localNextReady;
                         renderWaitingRoom();
-                        sendRematchStatusPacket();
+                        if (conn && conn.open) {
+                            sendRematchStatusPacket();
+                        } else {
+                            triggerAutoReconnect();
+                        }
                         if (localNextReady && peerNextReady && isHost) applyRemoteRematchMeta({ inWaiting: true, ready: true });
                         return;
                     }
                     if (isHost) {
                         if (myColor === 1) gameState.blackReady = !gameState.blackReady; else gameState.whiteReady = !gameState.whiteReady;
                         checkBothReadyAndStartMatch();
-                        sendStateSync();
+                        if (conn && conn.open) {
+                            sendStateSync();
+                        } else {
+                            triggerAutoReconnect();
+                        }
                         renderCurrentScreen();
                     } else {
                         const nr = !(myColor === 1 ? gameState.blackReady : gameState.whiteReady);
                         if (myColor === 1) gameState.blackReady = nr; else gameState.whiteReady = nr;
                         renderWaitingRoom();
-                        sendPacket({ type: 'PLAYER_READY', color: myColor, ready: nr, name: myNickName });
+                        if (conn && conn.open) {
+                            sendPacket({ type: 'PLAYER_READY', color: myColor, ready: nr, name: myNickName });
+                        } else {
+                            triggerAutoReconnect();
+                        }
                     }
                 });
 
