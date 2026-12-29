@@ -1,0 +1,4090 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HYPER DANMAKU DUEL</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-top: #1a103c;
+            --bg-mid: #0b1120;
+            --bg-bot: #020617;
+            --card-bg: rgba(15, 23, 42, 0.94);
+            --card-border: rgba(71, 85, 105, 0.82);
+            --sub-bg: rgba(2, 6, 23, 0.82);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --coin-red-light: #eb6d52;
+            --coin-red-main: #c84b31;
+            --coin-red-dark: #8f2d19;
+            --coin-blue-light: #6296cc;
+            --coin-blue-main: #3b6998;
+            --coin-blue-dark: #224263;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: #0b1120;
+            background-image: radial-gradient(circle at top, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+            line-height: 1.45;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 12px 24px;
+            position: relative;
+        }
+
+        .hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        button, input, a {
+            font-family: inherit;
+            outline: none;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            touch-action: manipulation;
+            transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .app-header {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .header-top-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e5cba0 0%, #c84b31 50%, #3b6998 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(200, 75, 49, 0.38);
+            border: 1px solid rgba(253, 224, 71, 0.65);
+            flex-shrink: 0;
+        }
+
+        .brand-disc {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #c84b31 0%, #e05a3c 48%, #4a80b8 52%, #3b6998 100%);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            color: #fde047;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.15;
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-top-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .pill-btn {
+            background: rgba(30, 41, 59, 0.94);
+            border: 1px solid #475569;
+            color: #fde047;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .leave-mini-btn {
+            background: rgba(136, 19, 55, 0.94);
+            border: 1px solid rgba(244, 63, 94, 0.65);
+            color: #ffe4e6;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .header-sub-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(71, 85, 105, 0.72);
+            border-radius: 12px;
+            padding: 6px 10px;
+        }
+
+        .conn-badge {
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            flex-shrink: 0;
+        }
+
+        .status-dot.amber { background: #f59e0b; }
+        .status-dot.rose { background: #f43f5e; }
+        .status-dot.indigo { background: #818cf8; }
+
+        .room-copy-trigger {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid #475569;
+            padding: 4px 10px;
+            border-radius: 999px;
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .room-id-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: #34d399;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+        }
+
+        .main-wrap {
+            width: 100%;
+            max-width: 560px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 15;
+        }
+
+        .card-panel {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+            position: relative;
+            z-index: 16;
+        }
+
+        .sub-box {
+            background: var(--sub-bg);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 12px;
+        }
+
+        .lobby-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .lobby-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 0;
+        }
+
+        .field-group {
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+        }
+
+        .text-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid #475569;
+            border-radius: 11px;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #ffffff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .text-input:focus { border-color: #38bdf8; }
+
+        .room-input-row { display: flex; gap: 8px; }
+
+        .room-code-input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid #475569;
+            border-radius: 11px;
+            padding: 10px 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-align: center;
+            text-transform: uppercase;
+            color: #ffffff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .room-code-input:focus { border-color: #38bdf8; }
+
+        .color-selector-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .segment-group {
+            display: inline-flex;
+            background: #1e293b;
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            gap: 2px;
+        }
+
+        .host-color-btn,
+        .ai-color-btn,
+        .ai-level-btn {
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            background: transparent;
+            color: #94a3b8;
+        }
+
+        .host-color-btn.active,
+        .ai-color-btn.active {
+            background: #059669;
+            color: #ffffff;
+        }
+
+        .ai-level-btn {
+            flex: 1;
+            text-align: center;
+            padding: 6px 4px;
+        }
+
+        .ai-level-btn.active {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.45);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(90deg, #059669 0%, #0284c7 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 900;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-ready-toggle {
+            width: 100%;
+            background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 900;
+            padding: 13px 16px;
+            border-radius: 13px;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-ready-toggle.is-ready {
+            background: rgba(30, 41, 59, 0.96);
+            border: 1.5px solid #10b981;
+            color: #6ee7b7;
+            box-shadow: none;
+        }
+
+        .btn-ai-start {
+            width: 100%;
+            background: linear-gradient(90deg, #4f46e5 0%, #9333ea 55%, #db2777 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 900;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(147, 51, 234, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-sky {
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 10px 16px;
+            border-radius: 11px;
+            white-space: nowrap;
+        }
+
+        .divider-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 11px 0;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .divider-line::before,
+        .divider-line::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #334155;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: rgba(51, 65, 85, 0.92);
+            border: 1px solid #475569;
+            color: #f1f5f9;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 12px 14px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-secondary:hover { background: rgba(71, 85, 105, 0.95); }
+
+        .waiting-card { text-align: center; }
+
+        .wait-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .big-room-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            color: #ffffff;
+            margin: 4px 0 12px;
+            user-select: all;
+            -webkit-user-select: all;
+        }
+
+        .copy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .sns-share-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .btn-copy-main {
+            background: #059669;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 11px 10px;
+            border-radius: 12px;
+        }
+
+        .btn-copy-sub {
+            background: #334155;
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 11px 10px;
+            border-radius: 12px;
+        }
+
+        .btn-invite-sns {
+            width: 100%;
+            background: linear-gradient(90deg, #06c755 0%, #0ea5e9 50%, #6366f1 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            padding: 12px 14px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 8px 22px rgba(14, 165, 233, 0.38);
+        }
+
+        .sns-direct-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .sns-app-btn {
+            padding: 11px 6px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 900;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .sns-app-btn.line { background: #06c755; }
+        .sns-app-btn.x { background: #090d16; border: 1px solid #475569; }
+
+        .seat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .seat-row + .seat-row { border-top: 1px solid #1e293b; }
+
+        .wait-name-edit-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wait-name-input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid #475569;
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .wait-name-input:focus { border-color: #38bdf8; }
+        .wait-name-input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-wait-name-edit {
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 8px 12px;
+            border-radius: 9px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .seat-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .mini-disc-red {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, var(--coin-red-light) 0%, var(--coin-red-main) 60%, var(--coin-red-dark) 100%);
+            border: 1px solid #fca5a5;
+            flex-shrink: 0;
+        }
+
+        .mini-disc-blue {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, var(--coin-blue-light) 0%, var(--coin-blue-main) 60%, var(--coin-blue-dark) 100%);
+            border: 1px solid #93c5fd;
+            flex-shrink: 0;
+        }
+
+        .seat-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: #1e293b;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+
+        .seat-badge.ready {
+            background: rgba(16, 185, 129, 0.24);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+        }
+
+        .seat-badge.joined {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+        }
+
+        .game-wrap {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 16;
+        }
+
+        .player-card-wrap {
+            width: 100%;
+            position: relative;
+            margin: 2px 0;
+        }
+
+        .player-card {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.92);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 6px 11px;
+            position: relative;
+        }
+
+        .player-card.active-turn {
+            border-color: #34d399;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+        }
+
+        .player-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .player-info-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .player-disc-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.72);
+        }
+
+        .player-disc-icon.red {
+            background: radial-gradient(circle at 35% 30%, var(--coin-red-light) 0%, var(--coin-red-main) 58%, var(--coin-red-dark) 100%);
+            border: 1.5px solid #fca5a5;
+        }
+
+        .player-disc-icon.blue {
+            background: radial-gradient(circle at 35% 30%, var(--coin-blue-light) 0%, var(--coin-blue-main) 58%, var(--coin-blue-dark) 100%);
+            border: 1.5px solid #93c5fd;
+        }
+
+        .player-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .player-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 190px;
+        }
+
+        .role-tag {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: #1e293b;
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .player-status {
+            font-size: 10px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .player-status.my-turn {
+            color: #34d399;
+            font-weight: 800;
+        }
+
+        .chat-bubble {
+            position: absolute;
+            z-index: 30;
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 900;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+            white-space: nowrap;
+            pointer-events: none;
+            animation: bubblePop 2.6s ease forwards;
+        }
+
+        .chat-bubble.top {
+            bottom: -34px;
+            left: 12px;
+            background: #ffffff;
+            color: #0f172a;
+            border: 2px solid #f59e0b;
+            border-top-left-radius: 2px;
+        }
+
+        .chat-bubble.bottom {
+            top: -34px;
+            right: 12px;
+            background: #10b981;
+            color: #ffffff;
+            border: 2px solid #fde047;
+            border-bottom-right-radius: 2px;
+        }
+
+        /* =========================================================
+           弾幕シューティング Canvas エリア（.board-outer 内）
+           ========================================================= */
+        .board-outer {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 2px 0 4px;
+            position: relative;
+            z-index: 15;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .danmaku-stage-wrap {
+            position: relative;
+            width: 100%;
+            max-width: min(94vw, 370px);
+            aspect-ratio: 3 / 4;
+            max-height: calc(100dvh - 320px);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid rgba(148, 163, 184, 0.55);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 22px rgba(99, 102, 241, 0.25);
+            background: #050816;
+            touch-action: none;
+        }
+
+        #danmaku-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* 専用操作UI（ボス側 / 自機側 / オフライン両方） */
+        .danmaku-controls-wrap {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        #boss-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .mp-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+            font-weight: 900;
+            color: #e9d5ff;
+        }
+
+        .mp-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #475569;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .mp-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #a855f7 0%, #38bdf8 100%);
+            transition: width 0.08s linear;
+        }
+
+        /* 2段コンパクト配置（左端◀ / 右端▶ が2段ぶち抜き、中央に5スキル） */
+        .boss-btn-grid {
+            display: grid;
+            grid-template-columns: 40px 1fr 40px;
+            gap: 5px;
+            align-items: stretch;
+        }
+
+        .boss-skills-2row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .boss-skill-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .boss-skill-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+
+        .danmaku-move-btn {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 1px solid #64748b;
+            color: #fde047;
+            font-size: 15px;
+            font-weight: 900;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 70px;
+            touch-action: none;
+        }
+
+        .danmaku-skill-btn {
+            background: linear-gradient(180deg, rgba(136, 19, 55, 0.92) 0%, rgba(76, 5, 25, 0.95) 100%);
+            border: 1.5px solid #fb7185;
+            color: #fff;
+            border-radius: 9px;
+            padding: 3px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0px;
+            min-height: 33px;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1.15;
+            box-shadow: 0 3px 8px rgba(244, 63, 94, 0.25);
+            touch-action: none;
+        }
+
+        .danmaku-skill-btn.circle {
+            background: linear-gradient(180deg, rgba(88, 28, 135, 0.92) 0%, rgba(46, 16, 101, 0.95) 100%);
+            border-color: #c084fc;
+            box-shadow: 0 3px 8px rgba(168, 85, 247, 0.28);
+        }
+
+        .danmaku-skill-btn.cross {
+            background: linear-gradient(180deg, rgba(154, 52, 18, 0.92) 0%, rgba(67, 20, 7, 0.95) 100%);
+            border-color: #fb923c;
+            box-shadow: 0 3px 8px rgba(249, 115, 22, 0.28);
+        }
+
+        .danmaku-skill-btn.laser {
+            background: linear-gradient(180deg, rgba(30, 58, 138, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+            border-color: #38bdf8;
+            box-shadow: 0 3px 8px rgba(56, 189, 248, 0.3);
+        }
+
+        .danmaku-skill-btn.flower {
+            background: linear-gradient(180deg, rgba(157, 23, 77, 0.95) 0%, rgba(80, 7, 36, 0.98) 100%);
+            border-color: #f472b6;
+            box-shadow: 0 3px 8px rgba(244, 114, 182, 0.32);
+        }
+
+        .skill-cost {
+            font-size: 8.5px;
+            color: #fde047;
+            font-weight: 800;
+        }
+
+        #player-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding-top: 2px;
+        }
+
+        .player-hint-pill {
+            flex: 1;
+            font-size: 10px;
+            font-weight: 800;
+            color: #93c5fd;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 7px 9px;
+            line-height: 1.25;
+        }
+
+        .btn-bomb {
+            min-width: 122px;
+            min-height: 44px;
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            border: 2px solid #fde047;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 900;
+            border-radius: 12px;
+            padding: 6px 12px;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            touch-action: none;
+        }
+
+        .chat-scroll-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px 2px 5px;
+            margin-top: 2px;
+            position: relative;
+            z-index: 18;
+            -webkit-overflow-scrolling: touch;
+            flex-shrink: 0;
+        }
+
+        .quick-msg-btn {
+            flex-shrink: 0;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px 11px;
+            min-height: 30px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quick-msg-btn.angry {
+            background: rgba(136, 19, 55, 0.88);
+            border-color: rgba(244, 63, 94, 0.72);
+            color: #fecdd3;
+        }
+
+        .quick-msg-btn.hurry {
+            background: rgba(120, 53, 15, 0.88);
+            border-color: rgba(245, 158, 11, 0.72);
+            color: #fde68a;
+        }
+
+        .controls-area {
+            width: 100%;
+            margin-top: 4px;
+            position: relative;
+            z-index: 18;
+            flex-shrink: 0;
+        }
+
+        .action-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .action-btn {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 7px 6px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .action-btn.amber {
+            background: rgba(120, 53, 15, 0.68);
+            border-color: rgba(217, 119, 6, 0.68);
+            color: #fcd34d;
+        }
+
+        .action-btn.rose {
+            background: rgba(136, 19, 55, 0.78);
+            border-color: rgba(225, 29, 72, 0.68);
+            color: #fda4af;
+        }
+
+        .action-btn.result-reopen {
+            background: linear-gradient(90deg, rgba(5, 150, 105, 0.9), rgba(2, 132, 199, 0.9));
+            border-color: #fde047;
+            color: #ffffff;
+        }
+
+        .app-footer {
+            width: 100%;
+            max-width: 560px;
+            text-align: center;
+            margin-top: 6px;
+            padding-bottom: 2px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        /* スマホ1画面収まり最適化 */
+        body.in-game-mode {
+            padding: 4px 8px 4px;
+            height: 100vh;
+            height: 100svh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        body.in-game-mode .main-wrap {
+            justify-content: space-between;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        body.in-game-mode .game-wrap {
+            flex: 1;
+            min-height: 0;
+            justify-content: space-between;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        body.in-game-mode .app-header {
+            gap: 2px;
+            margin-bottom: 2px;
+            flex-shrink: 0;
+        }
+
+        body.in-game-mode .brand-logo { width: 24px; height: 24px; border-radius: 7px; }
+        body.in-game-mode .brand-disc { width: 12px; height: 12px; }
+        body.in-game-mode .brand-title { font-size: 12px; }
+        body.in-game-mode .brand-sub { font-size: 9px; }
+        body.in-game-mode .pill-btn,
+        body.in-game-mode .leave-mini-btn { padding: 3px 8px; font-size: 10px; }
+        body.in-game-mode .header-sub-row { padding: 2px 8px; border-radius: 8px; }
+
+        .result-outcome-pill {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .result-outcome-pill.win {
+            background: rgba(250, 204, 21, 0.22);
+            border: 1px solid rgba(253, 224, 71, 0.75);
+            color: #fde047;
+        }
+
+        .result-outcome-pill.lose {
+            background: rgba(51, 65, 85, 0.65);
+            border: 1px solid #475569;
+            color: #94a3b8;
+        }
+
+        .result-outcome-pill.draw {
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.6);
+            color: #7dd3fc;
+        }
+
+        .finale-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            background: #020617;
+        }
+
+        .finale-charge-stage {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.95) 0%, #020617 78%);
+            z-index: 5;
+        }
+
+        .charge-ring {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            border: 3px solid #fde047;
+            box-shadow: 0 0 36px rgba(253, 224, 71, 0.8), inset 0 0 24px rgba(56, 189, 248, 0.7);
+            animation: energyImplode 0.52s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+        }
+
+        .charge-ring.defeat {
+            border-color: #f43f5e;
+            box-shadow: 0 0 36px rgba(225, 29, 72, 0.8), inset 0 0 24px rgba(30, 58, 138, 0.7);
+        }
+
+        .finale-burst-stage {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .finale-bg { position: absolute; inset: 0; }
+        .finale-bg.victory {
+            background: radial-gradient(circle at 50% 46%, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.24) 34%, rgba(2, 6, 23, 0.98) 82%);
+        }
+        .finale-bg.defeat {
+            background: radial-gradient(circle at 50% 46%, rgba(225, 29, 72, 0.22) 0%, rgba(30, 41, 59, 0.65) 45%, #020617 88%);
+        }
+        .finale-bg.draw {
+            background: radial-gradient(circle at 50% 46%, rgba(56, 189, 248, 0.24) 0%, rgba(250, 204, 21, 0.16) 38%, #020617 85%);
+        }
+
+        .finale-logo-box {
+            position: relative;
+            z-index: 12;
+            width: 92vw;
+            max-width: 460px;
+        }
+
+        .victory-slam { animation: victorySlam 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .defeat-slam { animation: defeatSlam 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.86);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            overflow-y: auto;
+            pointer-events: auto;
+        }
+
+        #resultModal { z-index: 55; }
+        #leave-modal, #resign-modal, #sns-invite-modal { z-index: 80; }
+
+        .modal-box {
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 18px;
+            max-width: 350px;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-btn-row { display: flex; gap: 8px; margin-top: 16px; }
+        .modal-btn-row > button {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .result-frame {
+            padding: 2px;
+            border-radius: 18px;
+            max-width: 375px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .result-frame.victory { background: linear-gradient(135deg, #10b981, #fde047, #38bdf8); }
+        .result-frame.defeat { background: linear-gradient(180deg, #f43f5e, #334155, #1e293b); }
+        .result-frame.draw { background: linear-gradient(90deg, #38bdf8, #fde047, #38bdf8); }
+
+        .result-inner {
+            background: #0b1120;
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .score-compare-box {
+            background: rgba(2, 6, 23, 0.92);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin: 8px 0 10px;
+        }
+
+        .rematch-opt-btn {
+            width: 100%;
+            text-align: left;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid #334155;
+            background: rgba(15, 23, 42, 0.9);
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .rematch-opt-btn.selected {
+            background: rgba(6, 78, 59, 0.8);
+            border-color: #10b981;
+            color: #ffffff;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            width: 92%;
+            max-width: 390px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .toast-item.success { background: #064e3b; border-color: #10b981; color: #d1fae5; }
+        .toast-item.warning { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
+        .toast-item.error { background: #881337; border-color: #f43f5e; color: #ffe4e6; }
+
+        .fx-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 65;
+            pointer-events: none !important;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shake-active { animation: screenShake 0.4s ease both; }
+
+        @keyframes energyImplode {
+            0% { transform: scale(3.2); opacity: 0.2; }
+            70% { transform: scale(0.35); opacity: 1; }
+            100% { transform: scale(0.05); opacity: 1; }
+        }
+        @keyframes victorySlam {
+            0% { transform: scale(2.1); opacity: 0; }
+            30% { transform: scale(0.96); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes defeatSlam {
+            0% { transform: scale(1.9) translateY(-28px); opacity: 0; }
+            28% { transform: scale(0.98) translateY(0); opacity: 1; }
+            100% { transform: translate(0, 0) scale(1); opacity: 1; }
+        }
+        @keyframes bubblePop {
+            0% { transform: scale(0.7); opacity: 0; }
+            12% { transform: scale(1.05); opacity: 1; }
+            85% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0; }
+        }
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, -3px); }
+            40% { transform: translate(5px, 3px); }
+            60% { transform: translate(-3px, 2px); }
+            80% { transform: translate(3px, -2px); }
+        }
+    </style>
+</head>
+<body id="app-body">
+
+    <canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+    <div id="finale-overlay" class="finale-overlay hidden">
+        <div id="finale-charge-stage" class="finale-charge-stage">
+            <div id="finale-charge-ring" class="charge-ring"></div>
+        </div>
+        <div id="finale-burst-stage" class="finale-burst-stage hidden">
+            <div id="finale-bg" class="finale-bg"></div>
+            <div id="finale-logo-container" class="finale-logo-box"></div>
+            <p style="position:relative;z-index:15;margin-top:16px;font-size:11px;font-weight:800;letter-spacing:0.08em;color:#e2e8f0;background:rgba(15,23,42,0.78);padding:6px 16px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);">
+                TAP TO CONTINUE
+            </p>
+        </div>
+    </div>
+
+    <header class="app-header">
+        <div class="header-top-row">
+            <div class="brand-wrap">
+                <div class="brand-logo"><div class="brand-disc"></div></div>
+                <div style="min-width:0;">
+                    <div class="brand-title">HYPER DANMAKU DUEL</div>
+                    <div class="brand-sub">非対称リアルタイム弾幕対戦（ボス vs 自機）</div>
+                </div>
+            </div>
+            <div class="header-top-controls">
+                <button id="btn-toggle-sound" type="button" class="pill-btn" title="効果音 ON/OFF">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-label">音ON</span>
+                </button>
+                <button id="btn-leave-room" type="button" class="leave-mini-btn hidden">退出</button>
+            </div>
+        </div>
+
+        <div id="header-sub-bar" class="header-sub-row hidden">
+            <div id="conn-status-badge" class="conn-badge">
+                <span id="conn-status-dot" class="status-dot"></span>
+                <span id="conn-status-text">接続待ち</span>
+            </div>
+            <button id="btn-header-copy-room" type="button" class="room-copy-trigger" title="招待リンクをコピー">
+                <span>ID:</span>
+                <span id="header-room-id" class="room-id-mono">--------</span>
+                <span>📋</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main-wrap">
+
+        <!-- ロビー画面 -->
+        <section id="screenLobby" class="card-panel">
+            <div class="lobby-header">
+                <h1 class="lobby-title">弾幕ボス vs 自機 オンライン対戦</h1>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="input-player-name">
+                    <span>👤 あなたのニックネーム（最大16文字）</span>
+                </label>
+                <input type="text" id="input-player-name" class="text-input" maxlength="16" placeholder="未入力可">
+            </div>
+
+            <div class="sub-box">
+                <div class="color-selector-row">
+                    <span style="font-size:12px;font-weight:800;color:#cbd5e1;">あなたの役割</span>
+                    <div class="segment-group">
+                        <button type="button" data-color="1" class="host-color-btn active">👹 ボス(弾幕)</button>
+                        <button type="button" data-color="2" class="host-color-btn">🚀 自機(回避)</button>
+                        <button type="button" data-color="random" class="host-color-btn">🎲 ランダム</button>
+                    </div>
+                </div>
+                <button id="btn-create-room" type="button" class="btn-primary">
+                    <span>＋ 新しい対戦ルームを作成</span>
+                </button>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="input-room-id">
+                    <span>🚪 ルームIDを入力して参加</span>
+                </label>
+                <div class="room-input-row">
+                    <input type="text" id="input-room-id" class="room-code-input" maxlength="8" placeholder="A7K9M2X4">
+                    <button id="btn-join-room" type="button" class="btn-sky">参加する</button>
+                </div>
+            </div>
+
+            <div class="divider-line">オフライン対戦</div>
+
+            <button id="btn-local-mode" type="button" class="btn-secondary">
+                <span>📱 1台で操作テスト（ボス＆自機）</span>
+            </button>
+
+            <div class="divider-line">AIと対戦</div>
+
+            <div class="sub-box" style="margin-bottom:0;">
+                <div class="color-selector-row" style="margin-bottom:8px;">
+                    <span style="font-size:12px;font-weight:800;color:#cbd5e1;">AIの強さ</span>
+                    <div class="segment-group" style="flex:1;max-width:230px;">
+                        <button type="button" data-ai-level="beginner" class="ai-level-btn">初級</button>
+                        <button type="button" data-ai-level="intermediate" class="ai-level-btn active">中級</button>
+                        <button type="button" data-ai-level="advanced" class="ai-level-btn">上級</button>
+                        <button type="button" data-ai-level="pro" class="ai-level-btn">プロ</button>
+                    </div>
+                </div>
+
+                <div class="color-selector-row">
+                    <span style="font-size:12px;font-weight:800;color:#cbd5e1;">あなたの役割</span>
+                    <div class="segment-group">
+                        <button type="button" data-ai-color="1" class="ai-color-btn active">👹 ボス(弾幕)</button>
+                        <button type="button" data-ai-color="2" class="ai-color-btn">🚀 自機(回避)</button>
+                        <button type="button" data-ai-color="random" class="ai-color-btn">🎲 ランダム</button>
+                    </div>
+                </div>
+
+                <button id="btn-ai-mode" type="button" class="btn-ai-start">
+                    <span>🤖 AIと対戦を開始</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 待機画面 -->
+        <section id="screenWaiting" class="card-panel waiting-card hidden">
+            <div id="wait-status-pill" class="wait-pill">
+                <span id="wait-status-dot" class="status-dot"></span>
+                <span id="wait-status-text">対戦相手の入室を待っています</span>
+            </div>
+
+            <p style="font-size:11px;color:#94a3b8;">ルームID</p>
+            <div id="waiting-room-id" class="big-room-id">--------</div>
+
+            <div class="copy-grid">
+                <button id="btn-copy-link" type="button" class="btn-copy-main">🔗 招待リンクをコピー</button>
+                <button id="btn-copy-id" type="button" class="btn-copy-sub">📋 IDだけをコピー</button>
+            </div>
+
+            <div class="sns-share-grid">
+                <button id="btn-invite-sns" type="button" class="btn-invite-sns">
+                    <span>📲 SNSで招待（LINE / X）</span>
+                </button>
+            </div>
+
+            <div class="sub-box" style="text-align:left;">
+                <div class="seat-row">
+                    <div class="seat-left">
+                        <span class="mini-disc-red"></span>
+                        <span style="font-size:12px;color:#94a3b8;flex-shrink:0;">👹 ボス(弾幕):</span>
+                        <span id="wait-black-name" style="font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">待機中...</span>
+                    </div>
+                    <span id="wait-black-badge" class="seat-badge">未入室</span>
+                </div>
+                <div class="seat-row">
+                    <div class="seat-left">
+                        <span class="mini-disc-blue"></span>
+                        <span style="font-size:12px;color:#94a3b8;flex-shrink:0;">🚀 自機(回避):</span>
+                        <span id="wait-white-name" style="font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">待機中...</span>
+                    </div>
+                    <span id="wait-white-badge" class="seat-badge">未入室</span>
+                </div>
+                <div class="wait-name-edit-box">
+                    <input type="text" id="input-waiting-name" class="wait-name-input" maxlength="16" placeholder="名前を変更（最大16文字）">
+                    <button id="btn-waiting-name-edit" type="button" class="btn-wait-name-edit">編集</button>
+                </div>
+            </div>
+
+            <button id="btn-toggle-ready" type="button" class="btn-ready-toggle">
+                <span id="btn-toggle-ready-text">✅ 準備完了</span>
+            </button>
+            <p id="ready-hint-text" style="font-size:11px;color:#94a3b8;margin-bottom:12px;">
+                お互いが「準備完了」を押すと弾幕バトルがスタートします
+            </p>
+
+            <button id="btn-waiting-leave" type="button" class="btn-secondary">
+                <span>← ルームを閉じてホームへ戻る</span>
+            </button>
+        </section>
+
+        <!-- 対戦画面 -->
+        <section id="screenGame" class="game-wrap hidden">
+
+            <!-- 上部プレイヤーカード（相手） -->
+            <div class="player-card-wrap">
+                <div id="top-player-card" class="player-card">
+                    <div id="top-chat-bubble" class="chat-bubble top hidden">
+                        <span id="top-chat-text">よろしく！</span>
+                    </div>
+                    <div class="player-card-top">
+                        <div class="player-info-left">
+                            <div id="top-disc-icon" class="player-disc-icon red"></div>
+                            <div style="min-width:0;flex:1;">
+                                <div class="player-name-row">
+                                    <span id="top-player-name" class="player-name">相手プレイヤー</span>
+                                    <span id="top-player-role" class="role-tag">👹 ボス</span>
+                                </div>
+                                <div id="top-player-status" class="player-status">HP: 2000 / 2000</div>
+                            </div>
+                        </div>
+                        <span id="hud-right-top" style="font-family:monospace;font-size:11px;font-weight:900;color:#fde047;">BOSS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 弾幕Canvasエリア -->
+            <div class="board-outer">
+                <div id="danmaku-stage-wrap" class="danmaku-stage-wrap">
+                    <canvas id="danmaku-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- ゲーム専用操作UI -->
+            <div class="danmaku-controls-wrap">
+                <!-- ボス側専用UI（5スキル・コンパクト2段） -->
+                <div id="boss-controls" class="hidden">
+                    <div class="mp-bar-row">
+                        <span>MP</span>
+                        <div class="mp-track"><div id="boss-mp-fill" class="mp-fill"></div></div>
+                        <span id="boss-mp-text" style="font-family:monospace;width:54px;text-align:right;">100/100</span>
+                    </div>
+                    <div class="boss-btn-grid">
+                        <button id="btn-boss-left" type="button" class="danmaku-move-btn">◀</button>
+                        <div class="boss-skills-2row">
+                            <div class="boss-skill-row-3">
+                                <button id="btn-skill-fan" type="button" class="danmaku-skill-btn">
+                                    <span>扇状弾</span>
+                                    <span class="skill-cost">MP 18</span>
+                                </button>
+                                <button id="btn-skill-circle" type="button" class="danmaku-skill-btn circle">
+                                    <span>螺旋弾</span>
+                                    <span class="skill-cost">MP 32</span>
+                                </button>
+                                <button id="btn-skill-cross" type="button" class="danmaku-skill-btn cross">
+                                    <span>大玉交差</span>
+                                    <span class="skill-cost">MP 48</span>
+                                </button>
+                            </div>
+                            <div class="boss-skill-row-2">
+                                <button id="btn-skill-laser" type="button" class="danmaku-skill-btn laser">
+                                    <span>⚡ 予告線レーザー</span>
+                                    <span class="skill-cost">MP 55</span>
+                                </button>
+                                <button id="btn-skill-flower" type="button" class="danmaku-skill-btn flower">
+                                    <span>🌸 全方位花</span>
+                                    <span class="skill-cost">MP 65</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button id="btn-boss-right" type="button" class="danmaku-move-btn">▶</button>
+                    </div>
+                </div>
+
+                <!-- 自機側専用UI -->
+                <div id="player-controls" class="hidden">
+                    <div class="player-hint-pill">
+                        ドラッグで移動（押している間は中央の判定コアが光る）<br>
+                        ボムは周囲160px消去＋ボスが範囲内なら大ダメージ！
+                    </div>
+                    <button id="btn-player-bomb" type="button" class="btn-bomb">
+                        <span>💣 ボム</span>
+                        <span id="bomb-count-label">(2)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 定型チャット（オンラインのみ表示） -->
+            <div id="quick-chat-bar" class="chat-scroll-bar">
+                <button type="button" class="quick-msg-btn">👋 よろしく！</button>
+                <button type="button" class="quick-msg-btn">👏 ナイス！</button>
+                <button type="button" class="quick-msg-btn">✨ うまい！</button>
+                <button type="button" class="quick-msg-btn angry">💢 許せない</button>
+                <button type="button" class="quick-msg-btn hurry">⏳ まだかな</button>
+                <button type="button" class="quick-msg-btn">🙏 ありがとう</button>
+                <button type="button" class="quick-msg-btn">🏳️ 参りました</button>
+            </div>
+
+            <!-- 下部プレイヤーカード（自分） -->
+            <div class="player-card-wrap">
+                <div id="bottom-player-card" class="player-card active-turn">
+                    <div id="bottom-chat-bubble" class="chat-bubble bottom hidden">
+                        <span id="bottom-chat-text">よろしく！</span>
+                    </div>
+                    <div class="player-card-top">
+                        <div class="player-info-left">
+                            <div id="bottom-disc-icon" class="player-disc-icon blue"></div>
+                            <div style="min-width:0;flex:1;">
+                                <div class="player-name-row">
+                                    <span id="bottom-player-name" class="player-name">あなた</span>
+                                    <span id="bottom-player-role" class="role-tag">🚀 自機</span>
+                                </div>
+                                <div id="bottom-player-status" class="player-status my-turn">対戦中</div>
+                            </div>
+                        </div>
+                        <span id="hud-right-bottom" style="font-family:monospace;font-size:11px;font-weight:900;color:#34d399;">YOU</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- アクションボタン -->
+            <div class="controls-area">
+                <div class="action-grid-3">
+                    <button id="btn-toggle-guide" type="button" class="action-btn">✨ 弾幕発光ON</button>
+                    <button id="btn-resign" type="button" class="action-btn amber">🏳️ 降参</button>
+                    <button id="btn-show-result" type="button" class="action-btn result-reopen hidden">🏆 結果を見る</button>
+                    <button id="btn-game-leave" type="button" class="action-btn rose">🚪 退出</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="app-footer">© lapisgames</footer>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- 退出確認ダイアログ -->
+    <div id="leave-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <h3 id="leave-modal-title" style="font-size:16px;font-weight:900;margin-bottom:6px;">ルームから退出しますか？</h3>
+            <p id="leave-modal-desc" style="font-size:12px;color:#94a3b8;">保存されている対局データも削除され、ホーム画面へ戻ります。</p>
+            <div class="modal-btn-row">
+                <button id="btn-cancel-leave" type="button" style="background:#334155;color:#fff;">キャンセル</button>
+                <button id="btn-confirm-leave" type="button" style="background:#e11d48;color:#fff;">退出する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 降参確認ダイアログ -->
+    <div id="resign-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <h3 style="font-size:16px;font-weight:900;margin-bottom:6px;">本当に降参しますか？</h3>
+            <p style="font-size:12px;color:#94a3b8;">降参すると相手の勝利となり、対局が終了します。</p>
+            <div class="modal-btn-row">
+                <button id="btn-cancel-resign" type="button" style="background:#334155;color:#fff;">キャンセル</button>
+                <button id="btn-confirm-resign" type="button" style="background:#d97706;color:#fff;">降参する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SNS招待モーダル -->
+    <div id="sns-invite-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <h3 style="font-size:16px;font-weight:900;margin-bottom:6px;">📲 SNSで友達を招待</h3>
+            <p style="font-size:12px;color:#94a3b8;">送りたいアプリを選択してください</p>
+            <div class="sns-direct-grid">
+                <a id="btn-sns-direct-line" href="https://line.me/R/share" target="_top" rel="noopener noreferrer" class="sns-app-btn line">
+                    <span style="font-size:16px;">💬</span><span>LINE</span>
+                </a>
+                <a id="btn-sns-direct-x" href="https://x.com/intent/post" target="_top" rel="noopener noreferrer" class="sns-app-btn x">
+                    <span style="font-size:16px;">𝕏</span><span>X</span>
+                </a>
+            </div>
+            <button id="btn-sns-copy-all" type="button" class="btn-copy-main" style="width:100%;margin-top:10px;">
+                📋 招待文＋URLをコピーする
+            </button>
+            <div class="modal-btn-row" style="margin-top:10px;">
+                <button id="btn-close-sns-modal" type="button" style="background:#334155;color:#fff;">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 結果モーダル -->
+    <div id="resultModal" class="modal-backdrop hidden">
+        <div id="result-modal-frame" class="result-frame victory">
+            <div class="result-inner">
+                <div id="result-logo-badge-wrap" style="width:100%;max-width:220px;margin:0 auto 4px;"></div>
+                <p id="result-fever-badge" style="font-size:10px;font-weight:900;letter-spacing:0.12em;color:#fcd34d;margin-bottom:2px;">★ VICTORY ★</p>
+                <h2 id="result-title" style="font-size:18px;font-weight:900;color:#fff;margin-bottom:2px;">勝負あり！</h2>
+                <p id="result-reason" style="font-size:11px;color:#cbd5e1;">対局が終了しました</p>
+
+                <div class="score-compare-box">
+                    <div style="flex:1;min-width:0;">
+                        <div class="mini-disc-red" style="margin:0 auto 4px;"></div>
+                        <div id="result-black-name" style="font-size:12px;font-weight:800;color:#f8fafc;max-width:115px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ボス</div>
+                        <div id="result-black-outcome" class="result-outcome-pill win">🏆 WIN</div>
+                    </div>
+                    <div style="font-size:13px;font-weight:900;color:#fbbf24;padding:0 6px;">VS</div>
+                    <div style="flex:1;min-width:0;">
+                        <div class="mini-disc-blue" style="margin:0 auto 4px;"></div>
+                        <div id="result-white-name" style="font-size:12px;font-weight:800;color:#f8fafc;max-width:115px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">自機</div>
+                        <div id="result-white-outcome" class="result-outcome-pill lose">LOSE</div>
+                    </div>
+                </div>
+
+                <div id="local-rematch-panel" class="hidden" style="margin-bottom:10px;">
+                    <button id="btn-local-rematch-now" type="button" class="btn-primary" style="padding:11px;font-size:13px;">
+                        <span id="btn-local-rematch-text">🔄 もう一戦する（役割交代）</span>
+                    </button>
+                </div>
+
+                <div id="online-rematch-panel" class="sub-box" style="text-align:left;margin-bottom:10px;padding:10px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                        <span style="font-size:11px;font-weight:800;color:#6ee7b7;">⚔️ 次の対戦の役割設定</span>
+                        <span id="rematch-conn-pill" class="seat-badge ready">相手接続中</span>
+                    </div>
+                    <div id="rematch-option-list">
+                        <button type="button" data-rematch-opt="me_black" class="rematch-opt-btn selected">
+                            <span>👹 自分がボス(弾幕)で始める</span><span>✔</span>
+                        </button>
+                        <button type="button" data-rematch-opt="me_white" class="rematch-opt-btn">
+                            <span>🚀 自分が自機(回避)で始める</span><span>○</span>
+                        </button>
+                        <button type="button" data-rematch-opt="swap" class="rematch-opt-btn">
+                            <span>🔄 前回と役割を入れ替える</span><span>○</span>
+                        </button>
+                        <button type="button" data-rematch-opt="random" class="rematch-opt-btn">
+                            <span>🎲 ランダムで決める</span><span>○</span>
+                        </button>
+                    </div>
+                    <div id="rematch-sync-status" class="hidden" style="margin:6px 0;background:rgba(120,53,15,0.78);border:1px solid rgba(245,158,11,0.55);border-radius:8px;padding:6px 8px;font-size:11px;color:#fde68a;">
+                        <span id="rematch-sync-status-text">相手が次戦の準備画面へ移動して待っています</span>
+                    </div>
+                    <button id="btn-start-next-match" type="button" class="btn-primary" style="padding:10px;font-size:12px;margin-top:4px;">
+                        <span id="btn-start-next-match-text">✅ 次戦の準備画面へ進む（準備完了待ち）</span>
+                    </button>
+                </div>
+
+                <button id="btn-result-lobby" type="button" class="btn-secondary" style="padding:9px;font-size:11px;">
+                    ルームから退出してホームへ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================
+            // 1. 共通定数・P2P通信設定（既存仕様を維持）
+            // =========================================================
+            const PEER_PREFIX = 'hyper-danmaku-duel-';
+            const STORAGE_KEY = 'hyper_danmaku_duel_session_v1';
+            const ROOM_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const ROOM_ID_LENGTH = 8;
+
+            const PERSONALITY_LIST = ['おだやかな', 'かしこい', '勇敢な', 'クールな', '元気な', '陽気な', '鋭い', '冷静な', '素早い', '情熱的な', '堂々とした', '大胆な'];
+            const ANIMAL_LIST = ['ペンギン', 'コアラ', 'ウサギ', 'パンダ', 'ライオン', 'オオカミ', 'イルカ', 'ハヤブサ', 'アルパカ', 'フクロウ', 'ネコ', 'キツネ'];
+
+            function generateRandomAnimalNickname(excludeName) {
+                for (let i = 0; i < 10; i++) {
+                    const p = PERSONALITY_LIST[Math.floor(Math.random() * PERSONALITY_LIST.length)];
+                    const a = ANIMAL_LIST[Math.floor(Math.random() * ANIMAL_LIST.length)];
+                    const c = `${p}${a}`;
+                    if (!excludeName || c !== excludeName) return c;
+                }
+                return '勇敢なハヤブサ';
+            }
+
+            const AI_LEVEL_CONFIG = {
+                beginner: { label: '初級', botName: 'AI初級', bossCdMult: 1.45, playerSpeed: 0.72 },
+                intermediate: { label: '中級', botName: 'AI中級', bossCdMult: 1.12, playerSpeed: 0.92 },
+                advanced: { label: '上級', botName: 'AI上級', bossCdMult: 0.85, playerSpeed: 1.12 },
+                pro: { label: 'プロ', botName: 'AIプロ', bossCdMult: 0.65, playerSpeed: 1.35 }
+            };
+
+            const HEARTBEAT_INTERVAL_MS = 2000;
+            const HEALTH_CHECK_INTERVAL_MS = 2500;
+            const SILENT_RETRY_INTERVAL_MS = 1500;
+            const RECONNECT_TIMEOUT_MS = 4000;
+
+            const PEER_CONFIG = {
+                debug: 0,
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:global.stun.twilio.com:3478' }
+                    ]
+                }
+            };
+
+            const ALLOWED_CHAT_MESSAGES = new Set([
+                '👋 よろしく！', '👏 ナイス！', '✨ うまい！', '💢 許せない',
+                '⏳ まだかな', '🙏 ありがとう', '🏳️ 参りました'
+            ]);
+
+            const PLACEHOLDER_NAMES = new Set(['待機中...', '接続中...', '接続待ち', 'ホスト', 'ゲスト']);
+
+            let peer = null;
+            let conn = null;
+            let playMode = 'online'; // 'online' | 'offline' | 'ai'
+            let isHost = false;
+            let currentRoomId = '';
+            let myColor = 1; // 1 = ボス(弾幕側), 2 = 自機(回避側)
+            let myNickName = '';
+            let selectedLobbyColor = '1';
+            let selectedAiLevel = 'intermediate';
+            let selectedAiColor = '1';
+            let soundEnabled = true;
+            let glowBullets = true;
+            let gameState = null;
+            let intentionalLeave = false;
+
+            let localNextWaiting = false;
+            let peerNextWaiting = false;
+            let localNextReady = false;
+            let peerNextReady = false;
+            let hasShownFinishModalForCurrentMatch = false;
+
+            let hostRetryTimer = null;
+            let guestRetryTimer = null;
+            let heartbeatTimer = null;
+            let healthCheckTimer = null;
+
+            let lastPongAt = Date.now();
+            let isReconnectingNow = false;
+            let reconnectStartedAt = 0;
+            let lastResumeHandledAt = 0;
+            let currentBadgeStateKey = '';
+
+            let finaleChargeTimer = null;
+            let finaleOverlayTimer = null;
+            let pendingResultScores = null;
+            let selectedRematchOption = 'me_black';
+
+            const views = {
+                lobby: document.getElementById('screenLobby'),
+                waiting: document.getElementById('screenWaiting'),
+                game: document.getElementById('screenGame')
+            };
+
+            // =========================================================
+            // 2. 弾幕シューティング ゲームバランス・定数（強化版）
+            // =========================================================
+            const BOSS_MAX_HP = 2000;          // 2x buff from 1000
+            const BOSS_MAX_MP = 100;
+            const BOSS_MP_REGEN = 26;          // up from 18
+            const PLAYER_MAX_LIVES = 3;
+            const PLAYER_MAX_BOMBS = 2;
+            const BOMB_DAMAGE = 320;           // heavy close-range return damage
+            const BOMB_RADIUS_NORM = 0.44;     // ~160px on 360px wide canvas
+            const INVULN_DURATION = 1.8;
+            const PLAYER_SHOT_INTERVAL = 0.14; // slower from 0.11
+            const PLAYER_SHOT_DAMAGE = 10;     // down from 14
+            const PLAYER_TOUCH_OFFSET_Y = 45;
+
+            const LASER_WARN_DURATION = 0.65;
+            const LASER_FIRE_DURATION = 0.55;
+
+            const SKILL_CONFIG = {
+                fan:    { cost: 18, cd: 0.55 },
+                circle: { cost: 32, cd: 1.0 },
+                cross:  { cost: 48, cd: 1.6 },
+                laser:  { cost: 55, cd: 2.4 },
+                flower: { cost: 65, cd: 2.6 }
+            };
+
+            const danmaku = {
+                rafId: null,
+                lastTs: 0,
+                elapsed: 0,
+                canvasW: 360,
+                canvasH: 480,
+                bossX: 0.5,
+                bossY: 0.15,
+                bossHp: BOSS_MAX_HP,
+                bossMp: BOSS_MAX_MP,
+                bossMoveDir: 0,
+                skillCd: { fan: 0, circle: 0, cross: 0, laser: 0, flower: 0 },
+                playerX: 0.5,
+                playerY: 0.84,
+                playerLives: PLAYER_MAX_LIVES,
+                playerBombs: PLAYER_MAX_BOMBS,
+                playerFocus: false,
+                playerInvuln: 0,
+                shotTimer: 0,
+                spiralOffset: 0,
+                flashAlpha: 0,
+                flashColor: '#ffffff',
+                enemyBullets: [],
+                playerBullets: [],
+                lasers: [],
+                bombRings: [],
+                floatingTexts: [],
+                stars: [],
+                lastPosSyncSent: 0,
+                aiBossTimer: 0,
+                aiBossDir: 1,
+                aiPlayerPhase: 0,
+                draggingPlayer: false
+            };
+
+            for (let i = 0; i < 42; i++) {
+                danmaku.stars.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    s: 0.8 + Math.random() * 1.8,
+                    v: 0.04 + Math.random() * 0.08
+                });
+            }
+
+            function resetDanmakuMatchState() {
+                danmaku.bossX = 0.5;
+                danmaku.bossY = 0.15;
+                danmaku.bossHp = BOSS_MAX_HP;
+                danmaku.bossMp = BOSS_MAX_MP;
+                danmaku.bossMoveDir = 0;
+                danmaku.skillCd = { fan: 0, circle: 0, cross: 0, laser: 0, flower: 0 };
+                danmaku.playerX = 0.5;
+                danmaku.playerY = 0.84;
+                danmaku.playerLives = PLAYER_MAX_LIVES;
+                danmaku.playerBombs = PLAYER_MAX_BOMBS;
+                danmaku.playerFocus = false;
+                danmaku.playerInvuln = 0;
+                danmaku.shotTimer = 0;
+                danmaku.spiralOffset = 0;
+                danmaku.flashAlpha = 0;
+                danmaku.enemyBullets = [];
+                danmaku.playerBullets = [];
+                danmaku.lasers = [];
+                danmaku.bombRings = [];
+                danmaku.floatingTexts = [];
+                danmaku.aiBossTimer = 0.5;
+                danmaku.lastPosSyncSent = 0;
+                danmaku.draggingPlayer = false;
+                updateDanmakuControlsUI();
+            }
+
+            // =========================================================
+            // 3. 効果音・パーティクル・SVGロゴ
+            // =========================================================
+            let audioCtx = null;
+            function getAudioContext() {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            }
+
+            function playTone(freq, type, startTime, duration, gainVal = 0.12) {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(gainVal, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            }
+
+            function playSoundEffect(kind) {
+                if (!soundEnabled) return;
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                if (kind === 'fire') {
+                    playTone(540, 'triangle', now, 0.06, 0.07);
+                } else if (kind === 'laser_warn') {
+                    playTone(880, 'sine', now, 0.12, 0.08);
+                    playTone(1174, 'sine', now + 0.12, 0.12, 0.08);
+                } else if (kind === 'laser_fire') {
+                    playTone(140, 'sawtooth', now, 0.35, 0.14);
+                    playTone(320, 'triangle', now, 0.35, 0.11);
+                } else if (kind === 'bomb') {
+                    playTone(180, 'sawtooth', now, 0.35, 0.2);
+                    playTone(90, 'sine', now, 0.45, 0.22);
+                    playTone(880, 'triangle', now + 0.05, 0.25, 0.12);
+                } else if (kind === 'hit') {
+                    playTone(150, 'sawtooth', now, 0.25, 0.22);
+                    playTone(100, 'square', now + 0.04, 0.22, 0.16);
+                } else if (kind === 'chat') {
+                    playTone(680, 'sine', now, 0.08, 0.09);
+                    playTone(900, 'sine', now + 0.06, 0.12, 0.09);
+                } else if (kind === 'ready') {
+                    playTone(587.33, 'sine', now, 0.08, 0.11);
+                    playTone(880.00, 'triangle', now + 0.06, 0.14, 0.11);
+                } else if (kind === 'victory_thunder') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', now + i * 0.09, 0.35, 0.15));
+                } else if (kind === 'defeat_heavy') {
+                    playTone(90, 'sawtooth', now, 0.5, 0.2);
+                    playTone(62, 'sine', now, 0.65, 0.22);
+                }
+            }
+
+            const fxCanvas = document.getElementById('fx-canvas');
+            const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+            let particles = [];
+            let particleAnimId = null;
+
+            function resizeFxCanvas() {
+                if (!fxCanvas) return;
+                fxCanvas.width = window.innerWidth;
+                fxCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', () => { resizeFxCanvas(); resizeDanmakuCanvas(); });
+            resizeFxCanvas();
+
+            function spawnParticles(style) {
+                if (!fxCanvas || !fxCtx) return;
+                resizeFxCanvas();
+                const cx = fxCanvas.width / 2;
+                const cy = fxCanvas.height / 2;
+                const colors = style === 'defeat'
+                    ? ['#1e3a8a', '#3b82f6', '#64748b', '#991b1b']
+                    : ['#fde047', '#e05a3c', '#4a80b8', '#34d399', '#c084fc', '#fff'];
+                for (let i = 0; i < 80; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 3 + Math.random() * 12;
+                    particles.push({
+                        x: cx, y: cy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 3,
+                        size: 4 + Math.random() * 6,
+                        color: colors[i % colors.length],
+                        alpha: 1,
+                        decay: 0.015 + Math.random() * 0.01,
+                        gravity: 0.18
+                    });
+                }
+                if (!particleAnimId) animateParticles();
+            }
+
+            function animateParticles() {
+                if (!fxCtx || !fxCanvas) return;
+                fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.alpha -= p.decay;
+                    if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+                    fxCtx.globalAlpha = p.alpha;
+                    fxCtx.fillStyle = p.color;
+                    fxCtx.beginPath();
+                    fxCtx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+                    fxCtx.fill();
+                }
+                fxCtx.globalAlpha = 1;
+                if (particles.length > 0) particleAnimId = requestAnimationFrame(animateParticles);
+                else particleAnimId = null;
+            }
+
+            function triggerScreenShake() {
+                const body = document.getElementById('app-body');
+                if (!body) return;
+                body.classList.remove('shake-active');
+                void body.offsetWidth;
+                body.classList.add('shake-active');
+                setTimeout(() => body.classList.remove('shake-active'), 420);
+            }
+
+            function buildFinaleLogoSvg(outcome) {
+                const isWin = outcome === 'victory' || outcome === 'victory_red' || outcome === 'victory_blue';
+                const label = outcome === 'victory_red' ? 'ボス勝利' : (outcome === 'victory_blue' ? '自機勝利' : (isWin ? 'VICTORY' : (outcome === 'defeat' ? 'DEFEAT' : 'DRAW')));
+                const color = isWin ? '#fde047' : (outcome === 'defeat' ? '#fb7185' : '#7dd3fc');
+                return `<svg viewBox="0 0 420 140" style="width:100%;height:auto;">
+                    <rect x="10" y="14" width="400" height="112" rx="18" fill="rgba(15,23,42,0.95)" stroke="${color}" stroke-width="4"/>
+                    <text x="210" y="88" text-anchor="middle" font-size="56" font-weight="900" fill="${color}" font-family="sans-serif">${label}</text>
+                </svg>`;
+            }
+
+            function spawnFloatingText(x, y, text, color) {
+                danmaku.floatingTexts.push({
+                    x, y,
+                    text,
+                    color,
+                    age: 0,
+                    duration: 1.05
+                });
+            }
+
+            // =========================================================
+            // 4. 弾幕発射・軌道計算（両端末で同一計算式・5スキル対応）
+            // =========================================================
+            function spawnDanmakuPattern(pattern, x, y, targetX, targetY, angleOffset) {
+                if (pattern === 'fan') {
+                    // 扇状弾：自機狙い7方向（速度・密度UP）
+                    const baseAngle = Math.atan2(targetY - y, targetX - x);
+                    const count = 7;
+                    const spread = 0.21;
+                    for (let i = 0; i < count; i++) {
+                        const a = baseAngle + (i - (count - 1) / 2) * spread;
+                        danmaku.enemyBullets.push({
+                            x, y,
+                            vx: Math.cos(a) * 0.39,
+                            vy: Math.sin(a) * 0.39,
+                            r: 0.017,
+                            color: '#fb7185',
+                            core: '#fff'
+                        });
+                    }
+                } else if (pattern === 'circle') {
+                    // 螺旋弾：回転しながら広がる円形弾（密度UP）
+                    const count = 22;
+                    for (let i = 0; i < count; i++) {
+                        const a = angleOffset + (Math.PI * 2 * i) / count;
+                        const spd = 0.26 + (i % 2 === 0 ? 0.04 : 0);
+                        danmaku.enemyBullets.push({
+                            x, y,
+                            vx: Math.cos(a) * spd,
+                            vy: Math.sin(a) * spd,
+                            r: 0.015,
+                            color: '#c084fc',
+                            core: '#fef08a'
+                        });
+                    }
+                } else if (pattern === 'cross') {
+                    // 大玉交差：遅めだが読みにくい大玉＋左右からの交差弾
+                    for (let i = -2; i <= 2; i++) {
+                        const a = Math.PI / 2 + i * 0.28 + Math.sin(angleOffset) * 0.1;
+                        danmaku.enemyBullets.push({
+                            x, y,
+                            vx: Math.cos(a) * 0.19,
+                            vy: Math.sin(a) * 0.19,
+                            r: 0.032,
+                            color: '#fb923c',
+                            core: '#fef9c3'
+                        });
+                    }
+                    // 左右からの交差弾
+                    const crossRows = 5;
+                    for (let i = 0; i < crossRows; i++) {
+                        const sy = 0.16 + i * 0.12;
+                        danmaku.enemyBullets.push({
+                            x: 0.02, y: sy,
+                            vx: 0.31, vy: 0.13,
+                            r: 0.013,
+                            color: '#38bdf8',
+                            core: '#fff'
+                        });
+                        danmaku.enemyBullets.push({
+                            x: 0.98, y: sy,
+                            vx: -0.31, vy: 0.13,
+                            r: 0.013,
+                            color: '#f472b6',
+                            core: '#fff'
+                        });
+                    }
+                } else if (pattern === 'laser') {
+                    // 予告線レーザー：細い予告線 → 極太レーザー
+                    const angle = Math.atan2(targetY - y, targetX - x);
+                    danmaku.lasers.push({
+                        x, y,
+                        angle,
+                        elapsed: 0,
+                        warnDur: LASER_WARN_DURATION,
+                        fireDur: LASER_FIRE_DURATION,
+                        firedSound: false
+                    });
+                    playSoundEffect('laser_warn');
+                } else if (pattern === 'flower') {
+                    // 全方位花：2層構造で花びらのように広がる豪華な弾幕
+                    const petals = 6;
+                    const countOuter = 24;
+                    for (let i = 0; i < countOuter; i++) {
+                        const a = angleOffset + (Math.PI * 2 * i) / countOuter;
+                        const wave = 0.5 + 0.5 * Math.cos(a * petals);
+                        const spd = 0.18 + wave * 0.18;
+                        danmaku.enemyBullets.push({
+                            x, y,
+                            vx: Math.cos(a) * spd,
+                            vy: Math.sin(a) * spd,
+                            r: 0.015 + wave * 0.004,
+                            color: '#f472b6',
+                            core: '#fff'
+                        });
+                    }
+                    const countInner = 18;
+                    for (let i = 0; i < countInner; i++) {
+                        const a = -angleOffset + (Math.PI * 2 * i) / countInner;
+                        const wave = 0.5 + 0.5 * Math.sin(a * petals);
+                        const spd = 0.14 + wave * 0.13;
+                        danmaku.enemyBullets.push({
+                            x, y,
+                            vx: Math.cos(a) * spd,
+                            vy: Math.sin(a) * spd,
+                            r: 0.013,
+                            color: '#fde047',
+                            core: '#fff'
+                        });
+                    }
+                }
+            }
+
+            function triggerBossSkill(pattern) {
+                if (!gameState || gameState.phase !== 'playing') return;
+                if (playMode === 'online' && myColor !== 1) return;
+                if (playMode === 'ai' && myColor !== 1) return;
+
+                const cfg = SKILL_CONFIG[pattern];
+                if (!cfg) return;
+                if (danmaku.bossMp < cfg.cost || danmaku.skillCd[pattern] > 0) return;
+
+                danmaku.bossMp -= cfg.cost;
+                danmaku.skillCd[pattern] = cfg.cd;
+                danmaku.spiralOffset += 0.38;
+
+                const payload = {
+                    type: 'DANMAKU_FIRE',
+                    pattern: pattern,
+                    x: danmaku.bossX,
+                    y: danmaku.bossY,
+                    targetX: danmaku.playerX,
+                    targetY: danmaku.playerY,
+                    angleOffset: danmaku.spiralOffset,
+                    firedAt: Date.now()
+                };
+
+                spawnDanmakuPattern(payload.pattern, payload.x, payload.y, payload.targetX, payload.targetY, payload.angleOffset);
+                if (pattern !== 'laser') playSoundEffect('fire');
+                if (playMode === 'online') {
+                    sendPacket(payload);
+                }
+            }
+
+            function triggerPlayerBomb(fromRemote = false, bombX = null, bombY = null) {
+                if (!gameState || gameState.phase !== 'playing') return;
+                if (!fromRemote && danmaku.playerBombs <= 0) return;
+
+                const cx = bombX !== null ? bombX : danmaku.playerX;
+                const cy = bombY !== null ? bombY : danmaku.playerY;
+
+                if (!fromRemote) {
+                    danmaku.playerBombs = Math.max(0, danmaku.playerBombs - 1);
+                }
+
+                // 範囲制限（円形 160px 相当）内の敵弾のみ消去
+                const rSq = BOMB_RADIUS_NORM * BOMB_RADIUS_NORM;
+                danmaku.enemyBullets = danmaku.enemyBullets.filter(b => {
+                    const dx = b.x - cx;
+                    const dy = b.y - cy;
+                    return dx * dx + dy * dy > rSq;
+                });
+
+                // 魔法陣＆衝撃波リング視覚演出（約0.8s）
+                danmaku.bombRings.push({
+                    x: cx, y: cy,
+                    radius: BOMB_RADIUS_NORM,
+                    age: 0,
+                    duration: 0.8
+                });
+
+                danmaku.playerInvuln = INVULN_DURATION;
+                danmaku.flashAlpha = 0.45;
+                danmaku.flashColor = '#fde047';
+                triggerScreenShake();
+                playSoundEffect('bomb');
+
+                if (!fromRemote && playMode === 'online') {
+                    sendPacket({ type: 'PLAYER_BOMB', x: cx, y: cy });
+                }
+
+                // ボスがボム円形範囲内にいる場合のみ大ダメージ！
+                const bdx = danmaku.bossX - cx;
+                const bdy = danmaku.bossY - cy;
+                const bossInRange = (bdx * bdx + bdy * bdy) <= (BOMB_RADIUS_NORM + 0.05) * (BOMB_RADIUS_NORM + 0.05);
+
+                if (bossInRange) {
+                    spawnFloatingText(danmaku.bossX, danmaku.bossY - 0.08, `CRITICAL! -${BOMB_DAMAGE}`, '#fde047');
+                    if (playMode !== 'online' || myColor === 1) {
+                        applyBossDamage(BOMB_DAMAGE);
+                    }
+                } else {
+                    spawnFloatingText(cx, cy - 0.1, 'OUT OF RANGE', '#94a3b8');
+                }
+                updateDanmakuControlsUI();
+            }
+
+            function applyBossDamage(dmg) {
+                if (!gameState || gameState.phase !== 'playing') return;
+                danmaku.bossHp = Math.max(0, danmaku.bossHp - dmg);
+                if (playMode === 'online' && myColor === 1) {
+                    sendPacket({ type: 'BOSS_HP', hp: danmaku.bossHp });
+                }
+                if (danmaku.bossHp <= 0) {
+                    finishGame(2, '自機がボスのHPを0にしました！');
+                }
+            }
+
+            function pointToSegmentDistSq(px, py, x1, y1, x2, y2) {
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const lenSq = dx * dx + dy * dy;
+                if (lenSq === 0) return (px - x1) * (px - x1) + (py - y1) * (py - y1);
+                let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+                t = Math.max(0, Math.min(1, t));
+                const projX = x1 + t * dx;
+                const projY = y1 + t * dy;
+                return (px - projX) * (px - projX) + (py - projY) * (py - projY);
+            }
+
+            function resizeDanmakuCanvas() {
+                const canvas = document.getElementById('danmaku-canvas');
+                const wrap = document.getElementById('danmaku-stage-wrap');
+                if (!canvas || !wrap) return;
+                const rect = wrap.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+                danmaku.canvasW = rect.width;
+                danmaku.canvasH = rect.height;
+                const ctx = canvas.getContext('2d');
+                if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function startDanmakuLoop() {
+                if (danmaku.rafId) return;
+                danmaku.lastTs = performance.now();
+                const tick = (ts) => {
+                    const dt = Math.min(0.05, Math.max(0.001, (ts - danmaku.lastTs) / 1000));
+                    danmaku.lastTs = ts;
+                    if (gameState && gameState.phase === 'playing') {
+                        updateDanmakuSimulation(dt);
+                        renderDanmakuCanvas();
+                    }
+                    danmaku.rafId = requestAnimationFrame(tick);
+                };
+                danmaku.rafId = requestAnimationFrame(tick);
+            }
+
+            function updateDanmakuSimulation(dt) {
+                danmaku.elapsed += dt;
+
+                // 背景スクロール
+                for (const s of danmaku.stars) {
+                    s.y += s.v * dt;
+                    if (s.y > 1) { s.y = 0; s.x = Math.random(); }
+                }
+
+                // ボスMP自動回復＆CT減少
+                danmaku.bossMp = Math.min(BOSS_MAX_MP, danmaku.bossMp + BOSS_MP_REGEN * dt);
+                danmaku.skillCd.fan = Math.max(0, danmaku.skillCd.fan - dt);
+                danmaku.skillCd.circle = Math.max(0, danmaku.skillCd.circle - dt);
+                danmaku.skillCd.cross = Math.max(0, danmaku.skillCd.cross - dt);
+                danmaku.skillCd.laser = Math.max(0, danmaku.skillCd.laser - dt);
+                danmaku.skillCd.flower = Math.max(0, danmaku.skillCd.flower - dt);
+
+                if (danmaku.playerInvuln > 0) danmaku.playerInvuln = Math.max(0, danmaku.playerInvuln - dt);
+                if (danmaku.flashAlpha > 0) danmaku.flashAlpha = Math.max(0, danmaku.flashAlpha - dt * 2.2);
+
+                // ボス左右ボタン移動
+                if (danmaku.bossMoveDir !== 0 && (playMode !== 'online' || myColor === 1)) {
+                    danmaku.bossX = Math.max(0.1, Math.min(0.9, danmaku.bossX + danmaku.bossMoveDir * 0.55 * dt));
+                }
+
+                // AI動作（AI戦時）
+                if (playMode === 'ai') {
+                    const aiCfg = AI_LEVEL_CONFIG[selectedAiLevel] || AI_LEVEL_CONFIG.intermediate;
+                    if (myColor === 2) {
+                        danmaku.bossX += danmaku.aiBossDir * 0.28 * dt;
+                        if (danmaku.bossX > 0.85) danmaku.aiBossDir = -1;
+                        if (danmaku.bossX < 0.15) danmaku.aiBossDir = 1;
+                        danmaku.aiBossTimer -= dt;
+                        if (danmaku.aiBossTimer <= 0) {
+                            const patterns = ['fan', 'circle', 'cross', 'laser', 'flower'];
+                            const p = patterns[Math.floor(Math.random() * patterns.length)];
+                            const cfg = SKILL_CONFIG[p];
+                            if (danmaku.bossMp >= cfg.cost && danmaku.skillCd[p] <= 0) {
+                                danmaku.bossMp -= cfg.cost;
+                                danmaku.skillCd[p] = cfg.cd;
+                                danmaku.spiralOffset += 0.38;
+                                spawnDanmakuPattern(p, danmaku.bossX, danmaku.bossY, danmaku.playerX, danmaku.playerY, danmaku.spiralOffset);
+                            }
+                            danmaku.aiBossTimer = (0.7 + Math.random() * 0.55) * aiCfg.bossCdMult;
+                        }
+                    } else {
+                        danmaku.aiPlayerPhase += dt * 1.4 * aiCfg.playerSpeed;
+                        let dodgeX = 0;
+                        for (const b of danmaku.enemyBullets) {
+                            const dx = danmaku.playerX - b.x;
+                            const dy = danmaku.playerY - b.y;
+                            const d2 = dx * dx + dy * dy;
+                            if (d2 < 0.025 && d2 > 0.0001) {
+                                dodgeX += (dx / Math.sqrt(d2)) * 0.45;
+                            }
+                        }
+                        const targetX = Math.max(0.08, Math.min(0.92, danmaku.bossX + Math.sin(danmaku.aiPlayerPhase) * 0.24 + dodgeX));
+                        danmaku.playerX += (targetX - danmaku.playerX) * Math.min(1, dt * 4.5 * aiCfg.playerSpeed);
+                        danmaku.playerY = 0.84;
+                    }
+                }
+
+                // 自機自動ショット
+                danmaku.shotTimer -= dt;
+                if (danmaku.shotTimer <= 0) {
+                    danmaku.shotTimer = PLAYER_SHOT_INTERVAL;
+                    danmaku.playerBullets.push({ x: danmaku.playerX - 0.026, y: danmaku.playerY - 0.03, vy: -0.95 });
+                    danmaku.playerBullets.push({ x: danmaku.playerX + 0.026, y: danmaku.playerY - 0.03, vy: -0.95 });
+                }
+
+                // 自機弾更新＆ボス被弾判定
+                for (let i = danmaku.playerBullets.length - 1; i >= 0; i--) {
+                    const b = danmaku.playerBullets[i];
+                    b.y += b.vy * dt;
+                    if (b.y < -0.05) { danmaku.playerBullets.splice(i, 1); continue; }
+                    const dx = b.x - danmaku.bossX;
+                    const dy = b.y - danmaku.bossY;
+                    if (dx * dx + dy * dy < 0.072 * 0.072) {
+                        danmaku.playerBullets.splice(i, 1);
+                        if (playMode !== 'online' || myColor === 1) {
+                            applyBossDamage(PLAYER_SHOT_DAMAGE);
+                        }
+                    }
+                }
+
+                const isPlayerAuthority = (playMode !== 'online' || myColor === 2);
+                const hitRadius = 0.011;
+
+                // 敵弾更新＆自機被弾判定
+                for (let i = danmaku.enemyBullets.length - 1; i >= 0; i--) {
+                    const b = danmaku.enemyBullets[i];
+                    b.x += b.vx * dt;
+                    b.y += b.vy * dt;
+                    if (b.x < -0.08 || b.x > 1.08 || b.y < -0.08 || b.y > 1.08) {
+                        danmaku.enemyBullets.splice(i, 1);
+                        continue;
+                    }
+                    if (isPlayerAuthority && danmaku.playerInvuln <= 0) {
+                        const dx = b.x - danmaku.playerX;
+                        const dy = b.y - danmaku.playerY;
+                        const rSum = b.r * 0.72 + hitRadius;
+                        if (dx * dx + dy * dy < rSum * rSum) {
+                            handlePlayerHit();
+                            break;
+                        }
+                    }
+                }
+
+                // レーザー更新＆線分判定
+                for (let i = danmaku.lasers.length - 1; i >= 0; i--) {
+                    const l = danmaku.lasers[i];
+                    l.elapsed += dt;
+                    if (l.elapsed >= l.warnDur && !l.firedSound) {
+                        l.firedSound = true;
+                        playSoundEffect('laser_fire');
+                        triggerScreenShake();
+                    }
+                    if (l.elapsed >= l.warnDur + l.fireDur) {
+                        danmaku.lasers.splice(i, 1);
+                        continue;
+                    }
+                    if (isPlayerAuthority && danmaku.playerInvuln <= 0 && l.elapsed >= l.warnDur) {
+                        const x2 = l.x + Math.cos(l.angle) * 1.6;
+                        const y2 = l.y + Math.sin(l.angle) * 1.6;
+                        const dSq = pointToSegmentDistSq(danmaku.playerX, danmaku.playerY, l.x, l.y, x2, y2);
+                        const beamHalf = 0.026;
+                        if (dSq < (beamHalf + hitRadius) * (beamHalf + hitRadius)) {
+                            handlePlayerHit();
+                        }
+                    }
+                }
+
+                // ボムリング更新
+                for (let i = danmaku.bombRings.length - 1; i >= 0; i--) {
+                    danmaku.bombRings[i].age += dt;
+                    if (danmaku.bombRings[i].age >= danmaku.bombRings[i].duration) {
+                        danmaku.bombRings.splice(i, 1);
+                    }
+                }
+
+                // フローティングテキスト更新
+                for (let i = danmaku.floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = danmaku.floatingTexts[i];
+                    ft.age += dt;
+                    ft.y -= 0.055 * dt;
+                    if (ft.age >= ft.duration) danmaku.floatingTexts.splice(i, 1);
+                }
+
+                // オンライン位置同期（約12Hz）
+                if (playMode === 'online' && conn && conn.open) {
+                    const now = performance.now();
+                    if (now - danmaku.lastPosSyncSent > 80) {
+                        danmaku.lastPosSyncSent = now;
+                        if (myColor === 1) {
+                            sendPacket({ type: 'BOSS_POS', x: danmaku.bossX });
+                        } else {
+                            sendPacket({ type: 'PLAYER_POS', x: danmaku.playerX, y: danmaku.playerY, focus: danmaku.playerFocus });
+                        }
+                    }
+                }
+
+                updateDanmakuControlsUI();
+            }
+
+            function handlePlayerHit() {
+                danmaku.playerLives = Math.max(0, danmaku.playerLives - 1);
+                danmaku.playerInvuln = INVULN_DURATION;
+                danmaku.flashAlpha = 0.65;
+                danmaku.flashColor = '#f43f5e';
+                danmaku.enemyBullets = danmaku.enemyBullets.filter(b => {
+                    const dx = b.x - danmaku.playerX;
+                    const dy = b.y - danmaku.playerY;
+                    return dx * dx + dy * dy > 0.24 * 0.24;
+                });
+                triggerScreenShake();
+                playSoundEffect('hit');
+
+                if (playMode === 'online' && myColor === 2) {
+                    sendPacket({ type: 'PLAYER_HIT', lives: danmaku.playerLives });
+                }
+
+                if (danmaku.playerLives <= 0) {
+                    finishGame(1, 'ボスが自機の残機を0にしました！');
+                }
+            }
+
+            // =========================================================
+            // 5. 東方風プロシージャルキャラクター描画
+            // =========================================================
+            function drawTouhouBoss(ctx, bx, by, t) {
+                ctx.save();
+                ctx.translate(bx, by);
+
+                // 背後に回転する豪華な魔法陣
+                ctx.save();
+                ctx.rotate(t * 0.9);
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, 27, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const a = (i * Math.PI) / 3;
+                    const px = Math.cos(a) * 32;
+                    const py = Math.sin(a) * 32;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+
+                // 輝く羽（フェアリー/魔導ウイング）
+                const wingFlap = Math.sin(t * 5.2) * 0.14;
+                [-1, 1].forEach(side => {
+                    ctx.save();
+                    ctx.scale(side, 1);
+                    ctx.rotate(wingFlap);
+                    ctx.fillStyle = 'rgba(251, 113, 133, 0.38)';
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(4, -4);
+                    ctx.quadraticCurveTo(32, -22, 34, -2);
+                    ctx.quadraticCurveTo(24, 6, 6, 4);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // 揺れるツインテール
+                const sway = Math.sin(t * 3.8) * 3.5;
+                ctx.fillStyle = '#3b0764';
+                ctx.beginPath();
+                ctx.moveTo(-10, -10);
+                ctx.quadraticCurveTo(-24, 0 + sway, -18, 16 + sway);
+                ctx.quadraticCurveTo(-12, 10, -8, -4);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(10, -10);
+                ctx.quadraticCurveTo(24, 0 - sway, 18, 16 - sway);
+                ctx.quadraticCurveTo(12, 10, 8, -4);
+                ctx.fill();
+
+                // ドレス（深紅×紫＋金トリム）
+                ctx.fillStyle = '#881337';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-8, 2);
+                ctx.lineTo(8, 2);
+                ctx.lineTo(17, 20);
+                ctx.quadraticCurveTo(0, 24, -17, 20);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // 胸元のリボン
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.moveTo(0, 4);
+                ctx.lineTo(-5, 1);
+                ctx.lineTo(-5, 7);
+                ctx.closePath();
+                ctx.moveTo(0, 4);
+                ctx.lineTo(5, 1);
+                ctx.lineTo(5, 7);
+                ctx.closePath();
+                ctx.fill();
+
+                // 顔（可愛いデフォルメ）
+                ctx.fillStyle = '#ffe4d6';
+                ctx.beginPath();
+                ctx.arc(0, -6, 10.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 前髪
+                ctx.fillStyle = '#4c1d95';
+                ctx.beginPath();
+                ctx.arc(0, -8, 11, Math.PI, 0);
+                ctx.lineTo(9, -3);
+                ctx.lineTo(3, -8);
+                ctx.lineTo(-2, -3);
+                ctx.lineTo(-9, -4);
+                ctx.closePath();
+                ctx.fill();
+
+                // 目（赤い瞳）
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.arc(-4, -5, 2, 0, Math.PI * 2);
+                ctx.arc(4, -5, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(-4.6, -5.8, 0.7, 0, Math.PI * 2);
+                ctx.arc(3.4, -5.8, 0.7, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 大きなリボン付きカチューシャ
+                ctx.fillStyle = '#e11d48';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, -16);
+                ctx.lineTo(-14, -24);
+                ctx.lineTo(-11, -13);
+                ctx.closePath();
+                ctx.moveTo(0, -16);
+                ctx.lineTo(14, -24);
+                ctx.lineTo(11, -13);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(0, -16, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 浮遊するオーブ2つ
+                for (let i = 0; i < 2; i++) {
+                    const oa = t * 2.8 + i * Math.PI;
+                    const ox = Math.cos(oa) * 28;
+                    const oy = Math.sin(oa) * 8 + 4;
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(ox, oy, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function drawTouhouPlayer(ctx, px, py, t, focus) {
+                ctx.save();
+                ctx.translate(px, py);
+
+                // 左右に浮かぶ陰陽玉（オプション）
+                [-1, 1].forEach(side => {
+                    const ox = side * (focus ? 15 : 22);
+                    const oy = -4 + Math.sin(t * 5 + side) * 2.5;
+                    ctx.save();
+                    ctx.translate(ox, oy);
+                    ctx.rotate(t * 4 * side);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#e11d48';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 5.5, 0, Math.PI);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // 巫女スカート（赤のプリーツ袴）
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(-7, 2);
+                ctx.lineTo(7, 2);
+                ctx.lineTo(13, 15);
+                ctx.lineTo(-13, 15);
+                ctx.closePath();
+                ctx.fill();
+
+                // 白の巫女服上着＆袖
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.moveTo(-12, -2);
+                ctx.lineTo(12, -2);
+                ctx.lineTo(9, 6);
+                ctx.lineTo(-9, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(-12, 3, 4, 3);
+                ctx.fillRect(8, 3, 4, 3);
+
+                // サイドテール
+                const sway = Math.sin(t * 4.5) * 2;
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath();
+                ctx.ellipse(-9, -2 + sway * 0.4, 3.5, 8, 0.2, 0, Math.PI * 2);
+                ctx.ellipse(9, -2 - sway * 0.4, 3.5, 8, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 頭（後ろ姿風・可愛らしい黒髪）
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath();
+                ctx.arc(0, -8, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 大きな赤いリボン（後ろ頭）
+                ctx.fillStyle = '#ef4444';
+                ctx.strokeStyle = '#fecaca';
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(0, -14);
+                ctx.lineTo(-13, -19);
+                ctx.lineTo(-11, -10);
+                ctx.closePath();
+                ctx.moveTo(0, -14);
+                ctx.lineTo(13, -19);
+                ctx.lineTo(11, -10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(0, -14, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 東方風 当たり判定コア（ドラッグ中は光る極小コアを表示）
+                if (focus) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 3.0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function renderDanmakuCanvas() {
+                const canvas = document.getElementById('danmaku-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+                const w = danmaku.canvasW;
+                const h = danmaku.canvasH;
+                const t = danmaku.elapsed;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 背景
+                const bg = ctx.createLinearGradient(0, 0, 0, h);
+                bg.addColorStop(0, '#1e1038');
+                bg.addColorStop(0.5, '#090e24');
+                bg.addColorStop(1, '#030612');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, w, h);
+
+                // ボスエリア境界線（上25%）
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.22)';
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                ctx.moveTo(0, h * 0.25);
+                ctx.lineTo(w, h * 0.25);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 星
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.6)';
+                for (const s of danmaku.stars) {
+                    ctx.beginPath();
+                    ctx.arc(s.x * w, s.y * h, s.s, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 自機ボムの有効範囲魔法陣・衝撃波リング
+                for (const ring of danmaku.bombRings) {
+                    const p = ring.age / ring.duration;
+                    const alpha = Math.max(0, 1 - p);
+                    const rx = ring.x * w;
+                    const ry = ring.y * h;
+                    const maxR = ring.radius * w;
+                    const curR = maxR * (0.25 + 0.75 * Math.min(1, p * 2.2));
+                    ctx.save();
+                    ctx.translate(rx, ry);
+                    ctx.globalAlpha = alpha * 0.85;
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.14)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, curR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 4 * (1 - p * 0.5);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, curR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.rotate(t * 4);
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([12, 8]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, curR * 0.88, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                }
+
+                // 自機ショット（お札風）
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.88)';
+                for (const b of danmaku.playerBullets) {
+                    ctx.fillRect(b.x * w - 2.5, b.y * h - 10, 5, 16);
+                }
+
+                // 予告線レーザー
+                for (const l of danmaku.lasers) {
+                    const lx = l.x * w;
+                    const ly = l.y * h;
+                    const ex = lx + Math.cos(l.angle) * (w * 1.8);
+                    const ey = ly + Math.sin(l.angle) * (w * 1.8);
+                    ctx.save();
+                    if (l.elapsed < l.warnDur) {
+                        const blink = Math.sin(l.elapsed * 32) > 0 ? 0.9 : 0.35;
+                        ctx.strokeStyle = `rgba(251, 113, 133, ${blink})`;
+                        ctx.lineWidth = 2.5;
+                        ctx.setLineDash([8, 6]);
+                        ctx.beginPath();
+                        ctx.moveTo(lx, ly);
+                        ctx.lineTo(ex, ey);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    } else {
+                        const fp = (l.elapsed - l.warnDur) / l.fireDur;
+                        const beamW = Math.max(4, (1 - fp * 0.65) * 28);
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                        ctx.lineWidth = beamW;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(lx, ly);
+                        ctx.lineTo(ex, ey);
+                        ctx.stroke();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = beamW * 0.42;
+                        ctx.beginPath();
+                        ctx.moveTo(lx, ly);
+                        ctx.lineTo(ex, ey);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // ボス描画（東方風・魔導少女）
+                const bx = danmaku.bossX * w;
+                const by = danmaku.bossY * h;
+                drawTouhouBoss(ctx, bx, by, t);
+
+                // ボス上部HPバー
+                const hpRatio = Math.max(0, danmaku.bossHp / BOSS_MAX_HP);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.fillRect(bx - 38, by - 40, 76, 7);
+                ctx.fillStyle = hpRatio > 0.3 ? '#fb7185' : '#fde047';
+                ctx.fillRect(bx - 37, by - 39, 74 * hpRatio, 5);
+
+                // 自機描画（東方風・巫女少女）
+                const px = danmaku.playerX * w;
+                const py = danmaku.playerY * h;
+                const blinkSkip = danmaku.playerInvuln > 0 && Math.floor(danmaku.playerInvuln * 12) % 2 === 0;
+                if (!blinkSkip) {
+                    drawTouhouPlayer(ctx, px, py, t, danmaku.playerFocus);
+                }
+
+                // 敵弾描画
+                for (const b of danmaku.enemyBullets) {
+                    const ex = b.x * w;
+                    const ey = b.y * h;
+                    const er = b.r * w;
+                    if (glowBullets) {
+                        ctx.fillStyle = b.color;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, er * 1.25, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = b.color;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, er, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = b.core;
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, er * 0.52, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // フローティングテキスト（CRITICAL! / OUT OF RANGE）
+                for (const ft of danmaku.floatingTexts) {
+                    const alpha = Math.max(0, 1 - ft.age / ft.duration);
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.font = '900 15px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(ft.text, ft.x * w, ft.y * h);
+                    ctx.fillStyle = ft.color;
+                    ctx.fillText(ft.text, ft.x * w, ft.y * h);
+                    ctx.restore();
+                }
+
+                // 左上HUD（残機・ボム残数）
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fillRect(8, 8, 128, 40);
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillStyle = '#fda4af';
+                ctx.fillText('残機: ' + '❤'.repeat(danmaku.playerLives) + '♡'.repeat(Math.max(0, PLAYER_MAX_LIVES - danmaku.playerLives)), 14, 24);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('ボム: ' + '★'.repeat(danmaku.playerBombs) + '☆'.repeat(Math.max(0, PLAYER_MAX_BOMBS - danmaku.playerBombs)), 14, 41);
+
+                // ボム・被弾フラッシュ
+                if (danmaku.flashAlpha > 0) {
+                    ctx.fillStyle = danmaku.flashColor;
+                    ctx.globalAlpha = danmaku.flashAlpha;
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            function updateDanmakuControlsUI() {
+                const mpFill = document.getElementById('boss-mp-fill');
+                const mpText = document.getElementById('boss-mp-text');
+                if (mpFill && mpText) {
+                    mpFill.style.width = `${Math.round((danmaku.bossMp / BOSS_MAX_MP) * 100)}%`;
+                    mpText.textContent = `${Math.floor(danmaku.bossMp)}/${BOSS_MAX_MP}`;
+                }
+                const setSkillBtn = (id, key) => {
+                    const el = document.getElementById(id);
+                    if (el) el.disabled = danmaku.bossMp < SKILL_CONFIG[key].cost || danmaku.skillCd[key] > 0;
+                };
+                setSkillBtn('btn-skill-fan', 'fan');
+                setSkillBtn('btn-skill-circle', 'circle');
+                setSkillBtn('btn-skill-cross', 'cross');
+                setSkillBtn('btn-skill-laser', 'laser');
+                setSkillBtn('btn-skill-flower', 'flower');
+
+                const bombBtn = document.getElementById('btn-player-bomb');
+                const bombLbl = document.getElementById('bomb-count-label');
+                if (bombLbl) bombLbl.textContent = `(${danmaku.playerBombs})`;
+                if (bombBtn) bombBtn.disabled = danmaku.playerBombs <= 0;
+
+                const topStatus = document.getElementById('top-player-status');
+                const botStatus = document.getElementById('bottom-player-status');
+                if (topStatus && botStatus && gameState) {
+                    const isBossBottom = (myColor === 1);
+                    if (isBossBottom) {
+                        botStatus.textContent = `HP: ${danmaku.bossHp}/${BOSS_MAX_HP} | MP: ${Math.floor(danmaku.bossMp)}`;
+                        topStatus.textContent = `残機: ${danmaku.playerLives} | ボム: ${danmaku.playerBombs}`;
+                    } else {
+                        topStatus.textContent = `HP: ${danmaku.bossHp}/${BOSS_MAX_HP}`;
+                        botStatus.textContent = `残機: ${danmaku.playerLives} | ボム: ${danmaku.playerBombs}`;
+                    }
+                }
+            }
+
+            // =========================================================
+            // 6. 既存互換：状態モデル・ストレージ・画面遷移
+            // =========================================================
+            function generateSecureRoomId() {
+                let id = '';
+                for (let i = 0; i < ROOM_ID_LENGTH; i++) {
+                    id += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
+                }
+                return id;
+            }
+
+            function sanitizeRoomId(raw) {
+                return String(raw || '').toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g, '').slice(0, ROOM_ID_LENGTH);
+            }
+
+            function isValidPlayerNickname(name) {
+                if (!name) return false;
+                const t = String(name).trim();
+                return t.length > 0 && !PLACEHOLDER_NAMES.has(t);
+            }
+
+            function sanitizeName(raw, fallback) {
+                const c = String(raw || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 16);
+                if (isValidPlayerNickname(c)) return c;
+                if (isValidPlayerNickname(fallback)) return fallback;
+                return generateRandomAnimalNickname();
+            }
+
+            function ensureOwnNicknameInState() {
+                if (!gameState) return;
+                if (!isValidPlayerNickname(myNickName)) {
+                    myNickName = sanitizeName(myColor === 1 ? gameState.blackName : gameState.whiteName, getPlayerNameInput());
+                }
+                if (myColor === 1) gameState.blackName = myNickName;
+                else gameState.whiteName = myNickName;
+            }
+
+            function buildInitialGameState({ hostName, guestName, hostColor, phase, hostReady, guestReady }) {
+                const effectiveHostColor = hostColor === 2 ? 2 : 1;
+                const safeHostName = sanitizeName(hostName, generateRandomAnimalNickname());
+                const safeGuestName = guestName && isValidPlayerNickname(guestName) ? sanitizeName(guestName, '') : '待機中...';
+                return {
+                    hostColor: effectiveHostColor,
+                    phase: phase || 'waiting',
+                    matchSeq: (gameState && typeof gameState.matchSeq === 'number') ? gameState.matchSeq : 1,
+                    blackName: effectiveHostColor === 1 ? safeHostName : safeGuestName,
+                    whiteName: effectiveHostColor === 1 ? safeGuestName : safeHostName,
+                    blackReady: effectiveHostColor === 1 ? Boolean(hostReady) : Boolean(guestReady),
+                    whiteReady: effectiveHostColor === 1 ? Boolean(guestReady) : Boolean(hostReady),
+                    winner: null,
+                    winReason: ''
+                };
+            }
+
+            function saveSessionToStorage() {
+                if (!currentRoomId || !gameState || playMode !== 'online') return;
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        roomId: currentRoomId, isHost, myColor, myNickName,
+                        localNextWaiting, localNextReady, hasShownFinishModalForCurrentMatch,
+                        gameState, savedAt: Date.now()
+                    }));
+                } catch (e) {}
+            }
+
+            function clearSavedSession() {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            }
+
+            function loadSavedSession() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return null;
+                    const data = JSON.parse(raw);
+                    if (!data || !data.roomId || !data.gameState) return null;
+                    return data;
+                } catch (e) { return null; }
+            }
+
+            function switchView(targetName) {
+                Object.keys(views).forEach(k => {
+                    if (views[k]) views[k].classList.toggle('hidden', k !== targetName);
+                });
+                const appBody = document.getElementById('app-body');
+                if (appBody) appBody.classList.toggle('in-game-mode', targetName === 'game');
+                const subBar = document.getElementById('header-sub-bar');
+                const leaveMiniBtn = document.getElementById('btn-leave-room');
+                const copyTrigger = document.getElementById('btn-header-copy-room');
+                if (targetName === 'lobby') {
+                    subBar.classList.add('hidden');
+                    leaveMiniBtn.classList.add('hidden');
+                } else {
+                    subBar.classList.remove('hidden');
+                    leaveMiniBtn.classList.remove('hidden');
+                    copyTrigger.classList.toggle('hidden', playMode !== 'online');
+                }
+                if (targetName === 'game') {
+                    setTimeout(resizeDanmakuCanvas, 30);
+                }
+            }
+
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const el = document.createElement('div');
+                el.className = `toast-item ${type}`;
+                el.textContent = message;
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 2500);
+            }
+
+            function setConnectionBadge(state, text) {
+                const key = `${state}:${text}`;
+                if (currentBadgeStateKey === key) return;
+                currentBadgeStateKey = key;
+                const dot = document.getElementById('conn-status-dot');
+                const label = document.getElementById('conn-status-text');
+                if (!dot || !label) return;
+                dot.className = 'status-dot';
+                if (state === 'waiting') dot.classList.add('amber');
+                else if (state === 'error') dot.classList.add('rose');
+                else if (state === 'local' || state === 'ai') dot.classList.add('indigo');
+                label.textContent = text;
+            }
+
+            function showPlayerChatBubble(isTopPlayer, text) {
+                const bubble = document.getElementById(isTopPlayer ? 'top-chat-bubble' : 'bottom-chat-bubble');
+                const textEl = document.getElementById(isTopPlayer ? 'top-chat-text' : 'bottom-chat-text');
+                if (!bubble || !textEl) return;
+                textEl.textContent = text;
+                bubble.classList.remove('hidden');
+                clearTimeout(bubble._hideTimer);
+                bubble._hideTimer = setTimeout(() => bubble.classList.add('hidden'), 2600);
+            }
+
+            function getPlayerNameInput() {
+                const input = document.getElementById('input-player-name');
+                const val = input ? input.value.trim() : '';
+                if (isValidPlayerNickname(val)) return sanitizeName(val, '');
+                if (isValidPlayerNickname(myNickName)) return myNickName;
+                myNickName = generateRandomAnimalNickname();
+                return myNickName;
+            }
+
+            function getShareInviteUrl() {
+                const url = new URL(window.location.href);
+                if (currentRoomId) url.searchParams.set('room', currentRoomId);
+                return url.toString();
+            }
+
+            function copyTextFallback(text, successMsg) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg, 'success');
+                } catch (e) {
+                    showToast('コピーに失敗しました', 'error');
+                }
+                document.body.removeChild(ta);
+            }
+
+            function openSnsInviteModal() {
+                if (!currentRoomId) return;
+                const url = getShareInviteUrl();
+                const text = `【HYPER DANMAKU DUEL】弾幕ボス vs 自機で対戦しよう！\nルームID: ${currentRoomId}\n${url}`;
+                document.getElementById('btn-sns-direct-line').href = `https://line.me/R/share?text=${encodeURIComponent(text)}`;
+                document.getElementById('btn-sns-direct-x').href = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+                document.getElementById('sns-invite-modal').classList.remove('hidden');
+            }
+
+            // =========================================================
+            // 7. P2P通信システム（既存構造を完全維持）
+            // =========================================================
+            function clearAllNetworkTimers() {
+                if (hostRetryTimer) { clearTimeout(hostRetryTimer); hostRetryTimer = null; }
+                if (guestRetryTimer) { clearTimeout(guestRetryTimer); guestRetryTimer = null; }
+                if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+                if (healthCheckTimer) { clearInterval(healthCheckTimer); healthCheckTimer = null; }
+            }
+
+            function sendPacket(payload) {
+                if (playMode === 'online' && conn && conn.open) {
+                    try { conn.send(payload); return true; } catch (e) { return false; }
+                }
+                return false;
+            }
+
+            function sendRematchStatusPacket() {
+                if (playMode !== 'online' || !gameState) return;
+                sendPacket({
+                    type: 'REMATCH_STATUS',
+                    inWaiting: Boolean(localNextWaiting),
+                    ready: Boolean(localNextReady),
+                    mode: selectedRematchOption,
+                    initiatorColor: myColor,
+                    senderName: myNickName,
+                    matchSeq: gameState.matchSeq || 1
+                });
+            }
+
+            function sendStateSync() {
+                if (!gameState || playMode !== 'online') return false;
+                ensureOwnNicknameInState();
+                saveSessionToStorage();
+                return sendPacket({
+                    type: 'SYNC_STATE',
+                    state: gameState,
+                    senderName: myNickName,
+                    senderColor: myColor,
+                    rematchMeta: {
+                        inWaiting: Boolean(localNextWaiting),
+                        ready: Boolean(localNextReady),
+                        mode: selectedRematchOption,
+                        initiatorColor: myColor
+                    }
+                });
+            }
+
+            function startConnectionHeartbeat() {
+                if (heartbeatTimer) clearInterval(heartbeatTimer);
+                if (healthCheckTimer) clearInterval(healthCheckTimer);
+                lastPongAt = Date.now();
+                heartbeatTimer = setInterval(() => {
+                    if (playMode !== 'online' || intentionalLeave || !currentRoomId) return;
+                    if (conn && conn.open) {
+                        try { conn.send({ type: 'PING', ts: Date.now() }); } catch (e) {}
+                    }
+                }, HEARTBEAT_INTERVAL_MS);
+                healthCheckTimer = setInterval(() => {
+                    if (playMode !== 'online' || intentionalLeave || !currentRoomId) return;
+                    if (!peer || peer.destroyed) triggerAutoReconnect();
+                    else if (!conn || !conn.open) {
+                        if (!isHost && !guestRetryTimer) scheduleGuestReconnect();
+                    }
+                }, HEALTH_CHECK_INTERVAL_MS);
+            }
+
+            function triggerAutoReconnect() {
+                if (playMode !== 'online' || intentionalLeave || !currentRoomId) return;
+                if (isReconnectingNow && Date.now() - reconnectStartedAt < RECONNECT_TIMEOUT_MS) return;
+                isReconnectingNow = true;
+                reconnectStartedAt = Date.now();
+                if (isHost) initHostPeer(currentRoomId, true);
+                else initGuestPeer(currentRoomId, true);
+                setTimeout(() => { isReconnectingNow = false; }, 1500);
+            }
+
+            function handlePageResume() {
+                if (playMode !== 'online' || intentionalLeave || !currentRoomId) return;
+                const now = Date.now();
+                if (now - lastResumeHandledAt < 900) return;
+                lastResumeHandledAt = now;
+                if (conn && conn.open) sendStateSync();
+                else triggerAutoReconnect();
+            }
+
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') handlePageResume(); });
+            window.addEventListener('pageshow', handlePageResume);
+            window.addEventListener('online', handlePageResume);
+
+            function cleanupPeerOnly() {
+                clearAllNetworkTimers();
+                if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+                if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+            }
+
+            function initHostPeer(roomId, isSilentRestore = false) {
+                if (typeof Peer === 'undefined') {
+                    showToast('通信ライブラリを読み込み中です', 'warning');
+                    return;
+                }
+                cleanupPeerOnly();
+                intentionalLeave = false;
+                currentRoomId = roomId;
+                document.getElementById('header-room-id').textContent = roomId;
+                document.getElementById('waiting-room-id').textContent = roomId;
+                if (!isSilentRestore) setConnectionBadge('waiting', '接続待ち');
+
+                peer = new Peer(PEER_PREFIX + roomId, PEER_CONFIG);
+                peer.on('open', () => {
+                    isReconnectingNow = false;
+                    setConnectionBadge(conn && conn.open ? 'connected' : 'waiting', conn && conn.open ? '相手入室済み' : '接続待ち');
+                    startConnectionHeartbeat();
+                    saveSessionToStorage();
+                });
+                peer.on('connection', (incomingConn) => {
+                    if (conn && conn !== incomingConn && conn.open) {
+                        try { conn.close(); } catch (e) {}
+                    }
+                    setupConnectionHandlers(incomingConn);
+                });
+                peer.on('error', () => {
+                    if (!intentionalLeave) hostRetryTimer = setTimeout(() => initHostPeer(roomId, true), 2500);
+                });
+            }
+
+            function scheduleGuestReconnect() {
+                if (guestRetryTimer || intentionalLeave || isHost || playMode !== 'online' || !currentRoomId) return;
+                guestRetryTimer = setTimeout(() => {
+                    guestRetryTimer = null;
+                    if (intentionalLeave || isHost || (conn && conn.open)) return;
+                    if (!peer || peer.destroyed) initGuestPeer(currentRoomId, true);
+                    else connectToHostPeer(currentRoomId);
+                }, SILENT_RETRY_INTERVAL_MS);
+            }
+
+            function initGuestPeer(roomId, isSilentRestore = false) {
+                if (typeof Peer === 'undefined') {
+                    showToast('通信ライブラリを読み込み中です', 'warning');
+                    return;
+                }
+                cleanupPeerOnly();
+                intentionalLeave = false;
+                currentRoomId = roomId;
+                document.getElementById('header-room-id').textContent = roomId;
+                document.getElementById('waiting-room-id').textContent = roomId;
+                if (!isSilentRestore) setConnectionBadge('waiting', '接続待ち');
+
+                peer = new Peer(PEER_CONFIG);
+                peer.on('open', () => {
+                    startConnectionHeartbeat();
+                    connectToHostPeer(roomId);
+                });
+                peer.on('error', () => { if (!intentionalLeave) scheduleGuestReconnect(); });
+            }
+
+            function connectToHostPeer(roomId) {
+                if (!peer || peer.destroyed || intentionalLeave || (conn && conn.open)) return;
+                const outgoingConn = peer.connect(PEER_PREFIX + roomId, { reliable: true });
+                setupConnectionHandlers(outgoingConn);
+            }
+
+            function setupConnectionHandlers(connection) {
+                conn = connection;
+                connection.on('open', () => {
+                    if (connection !== conn) return;
+                    lastPongAt = Date.now();
+                    setConnectionBadge('connected', gameState && gameState.phase === 'playing' ? '対戦中' : '相手入室済み');
+                    updateResultRematchConnectionUI();
+                    if (!isHost) {
+                        myNickName = sanitizeName(myNickName, getPlayerNameInput());
+                        sendPacket({ type: 'HELLO_GUEST', name: myNickName });
+                    } else if (gameState) {
+                        sendStateSync();
+                        renderCurrentScreen();
+                    }
+                });
+                connection.on('data', (data) => {
+                    if (connection !== conn) return;
+                    lastPongAt = Date.now();
+                    handleIncomingData(data);
+                });
+                connection.on('close', () => {
+                    if (connection !== conn) return;
+                    conn = null;
+                    if (intentionalLeave) return;
+                    setConnectionBadge('waiting', '接続待ち');
+                    updateResultRematchConnectionUI();
+                    if (!isHost) scheduleGuestReconnect();
+                });
+            }
+
+            function handleIncomingData(data) {
+                if (!data || typeof data !== 'object') return;
+                if (data.type === 'PING') { sendPacket({ type: 'PONG' }); return; }
+                if (data.type === 'PONG') { lastPongAt = Date.now(); return; }
+
+                // 軽量弾幕同期パケット
+                if (data.type === 'BOSS_POS') {
+                    if (myColor === 2) danmaku.bossX = Math.max(0.08, Math.min(0.92, Number(data.x) || 0.5));
+                    return;
+                }
+                if (data.type === 'DANMAKU_FIRE') {
+                    spawnDanmakuPattern(data.pattern, data.x, data.y, data.targetX, data.targetY, data.angleOffset || 0);
+                    if (data.pattern !== 'laser') playSoundEffect('fire');
+                    return;
+                }
+                if (data.type === 'BOSS_HP') {
+                    danmaku.bossHp = Math.max(0, Number(data.hp) || 0);
+                    if (danmaku.bossHp <= 0 && gameState && gameState.phase === 'playing') {
+                        finishGame(2, '自機がボスのHPを0にしました！');
+                    }
+                    return;
+                }
+                if (data.type === 'PLAYER_POS') {
+                    if (myColor === 1) {
+                        danmaku.playerX = Math.max(0.05, Math.min(0.95, Number(data.x) || 0.5));
+                        danmaku.playerY = Math.max(0.28, Math.min(0.95, Number(data.y) || 0.84));
+                        danmaku.playerFocus = Boolean(data.focus);
+                    }
+                    return;
+                }
+                if (data.type === 'PLAYER_BOMB') {
+                    triggerPlayerBomb(true, Number(data.x), Number(data.y));
+                    return;
+                }
+                if (data.type === 'PLAYER_HIT') {
+                    danmaku.playerLives = Math.max(0, Number(data.lives) || 0);
+                    danmaku.playerInvuln = INVULN_DURATION;
+                    danmaku.flashAlpha = 0.5;
+                    danmaku.flashColor = '#f43f5e';
+                    playSoundEffect('hit');
+                    if (danmaku.playerLives <= 0 && gameState && gameState.phase === 'playing') {
+                        finishGame(1, 'ボスが自機の残機を0にしました！');
+                    }
+                    return;
+                }
+
+                // 既存ルーム・待機・結果・チャット系
+                if (data.type === 'HELLO_GUEST' && isHost && gameState) {
+                    const gName = sanitizeName(data.name, generateRandomAnimalNickname(myNickName));
+                    if (gameState.hostColor === 1) gameState.whiteName = gName;
+                    else gameState.blackName = gName;
+                    showToast(`${gName} が入室しました！`, 'success');
+                    sendStateSync();
+                    renderCurrentScreen();
+                    return;
+                }
+                if (data.type === 'UPDATE_NAME' && gameState) {
+                    const uName = sanitizeName(data.name, '');
+                    if (data.color === 1) gameState.blackName = uName;
+                    else gameState.whiteName = uName;
+                    if (isHost) sendStateSync();
+                    renderCurrentScreen();
+                    return;
+                }
+                if (data.type === 'PLAYER_READY' && gameState) {
+                    if (gameState.phase === 'finished') {
+                        applyRemoteRematchMeta({ inWaiting: true, ready: Boolean(data.ready), senderName: data.name });
+                        return;
+                    }
+                    if (isHost) {
+                        if (data.color === 1) gameState.blackReady = Boolean(data.ready);
+                        else gameState.whiteReady = Boolean(data.ready);
+                        checkBothReadyAndStartMatch();
+                        sendStateSync();
+                        renderCurrentScreen();
+                    }
+                    return;
+                }
+                if (data.type === 'SYNC_STATE' && data.state) {
+                    const prevPhase = gameState ? gameState.phase : null;
+                    gameState = data.state;
+                    myColor = isHost ? gameState.hostColor : (gameState.hostColor === 1 ? 2 : 1);
+                    if (prevPhase !== 'playing' && gameState.phase === 'playing') {
+                        localNextWaiting = false;
+                        localNextReady = false;
+                        peerNextWaiting = false;
+                        peerNextReady = false;
+                        hasShownFinishModalForCurrentMatch = false;
+                        document.getElementById('resultModal').classList.add('hidden');
+                        resetDanmakuMatchState();
+                        startDanmakuLoop();
+                        playSoundEffect('ready');
+                    }
+                    renderCurrentScreen();
+                    return;
+                }
+                if (data.type === 'RESIGN' && gameState && gameState.phase === 'playing') {
+                    finishGame(myColor, '相手が降参しました');
+                    return;
+                }
+                if (data.type === 'CHAT') {
+                    const safeMsg = String(data.text || '').trim().slice(0, 20);
+                    if (!ALLOWED_CHAT_MESSAGES.has(safeMsg)) return;
+                    playSoundEffect('chat');
+                    showPlayerChatBubble(true, safeMsg);
+                    return;
+                }
+                if (data.type === 'PEER_LEFT') {
+                    showToast('相手が退出しました', 'warning');
+                    forceLeaveToLobby();
+                    return;
+                }
+                if (data.type === 'REMATCH_STATUS') {
+                    applyRemoteRematchMeta(data);
+                }
+            }
+
+            // =========================================================
+            // 8. 画面描画（待機・対戦・結果）
+            // =========================================================
+            function renderCurrentScreen() {
+                if (!gameState) { switchView('lobby'); return; }
+                if (playMode === 'offline') setConnectionBadge('local', '1台でテスト');
+                else if (playMode === 'ai') setConnectionBadge('ai', `AI対戦（${(AI_LEVEL_CONFIG[selectedAiLevel] || AI_LEVEL_CONFIG.intermediate).label}）`);
+                else setConnectionBadge(conn && conn.open ? 'connected' : 'waiting', conn && conn.open ? (gameState.phase === 'playing' ? '対戦中' : '相手入室済み') : '接続待ち');
+
+                if (gameState.phase === 'waiting' || (gameState.phase === 'finished' && localNextWaiting)) {
+                    switchView('waiting');
+                    renderWaitingRoom();
+                } else {
+                    switchView('game');
+                    renderGameScreen();
+                }
+            }
+
+            function renderWaitingRoom() {
+                ensureOwnNicknameInState();
+                document.getElementById('wait-black-name').textContent = gameState.blackName;
+                document.getElementById('wait-white-name').textContent = gameState.whiteName;
+                const bOk = isValidPlayerNickname(gameState.blackName);
+                const wOk = isValidPlayerNickname(gameState.whiteName);
+                const bReady = (gameState.phase === 'finished' && localNextWaiting) ? (myColor === 1 ? localNextReady : peerNextReady) : gameState.blackReady;
+                const wReady = (gameState.phase === 'finished' && localNextWaiting) ? (myColor === 2 ? localNextReady : peerNextReady) : gameState.whiteReady;
+                const bBadge = document.getElementById('wait-black-badge');
+                const wBadge = document.getElementById('wait-white-badge');
+                bBadge.textContent = !bOk ? '未入室' : (bReady ? '準備完了 ✔' : '準備中...');
+                bBadge.className = 'seat-badge ' + (bReady ? 'ready' : (bOk ? 'joined' : ''));
+                wBadge.textContent = !wOk ? '未入室' : (wReady ? '準備完了 ✔' : '準備中...');
+                wBadge.className = 'seat-badge ' + (wReady ? 'ready' : (wOk ? 'joined' : ''));
+                const amIReady = myColor === 1 ? bReady : wReady;
+                const readyBtn = document.getElementById('btn-toggle-ready');
+                readyBtn.classList.toggle('is-ready', amIReady);
+                document.getElementById('btn-toggle-ready-text').textContent = amIReady ? '⏳ 準備完了済み（タップで解除）' : '✅ 準備完了';
+            }
+
+            function renderGameScreen() {
+                const isBossBottom = (myColor === 1);
+                document.getElementById('top-player-name').textContent = isBossBottom ? gameState.whiteName : gameState.blackName;
+                document.getElementById('bottom-player-name').textContent = isBossBottom ? gameState.blackName : gameState.whiteName;
+                document.getElementById('top-disc-icon').className = `player-disc-icon ${isBossBottom ? 'blue' : 'red'}`;
+                document.getElementById('bottom-disc-icon').className = `player-disc-icon ${isBossBottom ? 'red' : 'blue'}`;
+                document.getElementById('top-player-role').textContent = isBossBottom ? '🚀 自機' : '👹 ボス';
+                document.getElementById('bottom-player-role').textContent = isBossBottom ? '👹 ボス' : '🚀 自機';
+
+                const bossCtrl = document.getElementById('boss-controls');
+                const playerCtrl = document.getElementById('player-controls');
+                if (playMode === 'offline') {
+                    bossCtrl.classList.remove('hidden');
+                    playerCtrl.classList.remove('hidden');
+                } else {
+                    bossCtrl.classList.toggle('hidden', myColor !== 1);
+                    playerCtrl.classList.toggle('hidden', myColor !== 2);
+                }
+
+                const chatBarEl = document.getElementById('quick-chat-bar');
+                if (chatBarEl) chatBarEl.classList.toggle('hidden', playMode !== 'online');
+
+                const isFinished = gameState.phase === 'finished';
+                document.getElementById('btn-resign').classList.toggle('hidden', isFinished);
+                document.getElementById('btn-show-result').classList.toggle('hidden', !isFinished);
+                updateDanmakuControlsUI();
+            }
+
+            function checkBothReadyAndStartMatch() {
+                if (!gameState || !isHost) return;
+                if (isValidPlayerNickname(gameState.blackName) && isValidPlayerNickname(gameState.whiteName) && gameState.blackReady && gameState.whiteReady) {
+                    gameState.phase = 'playing';
+                    gameState.matchSeq = (gameState.matchSeq || 1) + 1;
+                    hasShownFinishModalForCurrentMatch = false;
+                    resetDanmakuMatchState();
+                    startDanmakuLoop();
+                    playSoundEffect('ready');
+                }
+            }
+
+            function finishGame(winnerColor, reasonText) {
+                if (!gameState || gameState.phase === 'finished') return;
+                gameState.phase = 'finished';
+                gameState.winner = winnerColor;
+                gameState.winReason = reasonText;
+                hasShownFinishModalForCurrentMatch = true;
+
+                const outcome = playMode === 'offline'
+                    ? (winnerColor === 1 ? 'victory_red' : 'victory_blue')
+                    : (winnerColor === myColor ? 'victory' : 'defeat');
+                pendingResultScores = { outcome };
+
+                if (playMode === 'online') sendStateSync();
+                saveSessionToStorage();
+                renderCurrentScreen();
+
+                const overlay = document.getElementById('finale-overlay');
+                document.getElementById('finale-charge-stage').classList.remove('hidden');
+                document.getElementById('finale-burst-stage').classList.add('hidden');
+                overlay.classList.remove('hidden');
+                clearTimeout(finaleChargeTimer);
+                clearTimeout(finaleOverlayTimer);
+
+                finaleChargeTimer = setTimeout(() => {
+                    document.getElementById('finale-charge-stage').classList.add('hidden');
+                    document.getElementById('finale-burst-stage').classList.remove('hidden');
+                    document.getElementById('finale-bg').className = `finale-bg ${outcome === 'defeat' ? 'defeat' : 'victory'}`;
+                    document.getElementById('finale-logo-container').innerHTML = `<div class="${outcome === 'defeat' ? 'defeat-slam' : 'victory-slam'}">${buildFinaleLogoSvg(outcome)}</div>`;
+                    spawnParticles(outcome);
+                    playSoundEffect(outcome === 'defeat' ? 'defeat_heavy' : 'victory_thunder');
+                    finaleOverlayTimer = setTimeout(() => {
+                        overlay.classList.add('hidden');
+                        showResultModal(outcome);
+                    }, 1800);
+                }, 480);
+            }
+
+            function showResultModal(outcome) {
+                const frame = document.getElementById('result-modal-frame');
+                frame.className = `result-frame ${outcome === 'defeat' ? 'defeat' : 'victory'}`;
+                document.getElementById('result-logo-badge-wrap').innerHTML = buildFinaleLogoSvg(outcome);
+                document.getElementById('result-reason').textContent = gameState.winReason;
+                document.getElementById('result-black-name').textContent = gameState.blackName;
+                document.getElementById('result-white-name').textContent = gameState.whiteName;
+                const bOut = document.getElementById('result-black-outcome');
+                const wOut = document.getElementById('result-white-outcome');
+                bOut.textContent = gameState.winner === 1 ? '🏆 WIN' : 'LOSE';
+                bOut.className = `result-outcome-pill ${gameState.winner === 1 ? 'win' : 'lose'}`;
+                wOut.textContent = gameState.winner === 2 ? '🏆 WIN' : 'LOSE';
+                wOut.className = `result-outcome-pill ${gameState.winner === 2 ? 'win' : 'lose'}`;
+
+                document.getElementById('local-rematch-panel').classList.toggle('hidden', playMode === 'online');
+                document.getElementById('online-rematch-panel').classList.toggle('hidden', playMode !== 'online');
+                document.getElementById('resultModal').classList.remove('hidden');
+            }
+
+            function updateResultRematchConnectionUI() {
+                const pill = document.getElementById('rematch-conn-pill');
+                if (!pill) return;
+                pill.textContent = conn && conn.open ? '相手接続中' : '再接続待ち...';
+                pill.className = `seat-badge ${conn && conn.open ? 'ready' : 'joined'}`;
+            }
+
+            function applyRemoteRematchMeta(meta) {
+                if (!meta || !gameState || gameState.phase !== 'finished') return;
+                if (typeof meta.inWaiting === 'boolean') peerNextWaiting = meta.inWaiting;
+                if (typeof meta.ready === 'boolean') {
+                    peerNextReady = meta.ready;
+                    if (peerNextReady) peerNextWaiting = true;
+                }
+                if (localNextReady && peerNextReady && isHost) {
+                    const prevHost = gameState.hostColor;
+                    const nextHost = selectedRematchOption === 'swap' ? (prevHost === 1 ? 2 : 1) : (selectedRematchOption === 'me_white' ? 2 : 1);
+                    gameState = buildInitialGameState({
+                        hostName: prevHost === 1 ? gameState.blackName : gameState.whiteName,
+                        guestName: prevHost === 1 ? gameState.whiteName : gameState.blackName,
+                        hostColor: nextHost,
+                        phase: 'playing',
+                        hostReady: true,
+                        guestReady: true
+                    });
+                    myColor = nextHost;
+                    localNextWaiting = false; localNextReady = false; peerNextWaiting = false; peerNextReady = false;
+                    document.getElementById('resultModal').classList.add('hidden');
+                    resetDanmakuMatchState();
+                    startDanmakuLoop();
+                    sendStateSync();
+                    renderCurrentScreen();
+                } else if (localNextWaiting) {
+                    renderWaitingRoom();
+                }
+            }
+
+            // =========================================================
+            // 9. ルーム操作・イベントバインド
+            // =========================================================
+            function createRoomFlow() {
+                getAudioContext();
+                playMode = 'online';
+                isHost = true;
+                const roomId = generateSecureRoomId();
+                myNickName = getPlayerNameInput();
+                myColor = selectedLobbyColor === '2' ? 2 : (selectedLobbyColor === 'random' ? (Math.random() < 0.5 ? 1 : 2) : 1);
+                gameState = buildInitialGameState({ hostName: myNickName, guestName: '待機中...', hostColor: myColor, phase: 'waiting', hostReady: false, guestReady: false });
+                renderCurrentScreen();
+                initHostPeer(roomId, false);
+                showToast(`ルームID: ${roomId} を作成しました`, 'success');
+            }
+
+            function joinRoomFlow(rawRoomId) {
+                getAudioContext();
+                const roomId = sanitizeRoomId(rawRoomId);
+                if (!roomId || roomId.length < 4) { showToast('有効なルームIDを入力してください', 'warning'); return; }
+                playMode = 'online';
+                isHost = false;
+                myColor = 2;
+                myNickName = getPlayerNameInput();
+                gameState = buildInitialGameState({ hostName: '待機中...', guestName: myNickName, hostColor: 1, phase: 'waiting', hostReady: false, guestReady: false });
+                renderCurrentScreen();
+                initGuestPeer(roomId, false);
+            }
+
+            function startOfflineLocalMode() {
+                getAudioContext();
+                cleanupPeerOnly();
+                clearSavedSession();
+                playMode = 'offline';
+                isHost = true;
+                myColor = 1;
+                gameState = buildInitialGameState({ hostName: 'ボス(操作可)', guestName: '自機(操作可)', hostColor: 1, phase: 'playing', hostReady: true, guestReady: true });
+                resetDanmakuMatchState();
+                renderCurrentScreen();
+                startDanmakuLoop();
+            }
+
+            function startAiMode(overrideColor) {
+                getAudioContext();
+                cleanupPeerOnly();
+                clearSavedSession();
+                playMode = 'ai';
+                isHost = true;
+                myColor = overrideColor || (selectedAiColor === '2' ? 2 : (selectedAiColor === 'random' ? (Math.random() < 0.5 ? 1 : 2) : 1));
+                myNickName = getPlayerNameInput();
+                const botName = (AI_LEVEL_CONFIG[selectedAiLevel] || AI_LEVEL_CONFIG.intermediate).botName;
+                gameState = buildInitialGameState({ hostName: myNickName, guestName: botName, hostColor: myColor, phase: 'playing', hostReady: true, guestReady: true });
+                resetDanmakuMatchState();
+                renderCurrentScreen();
+                startDanmakuLoop();
+            }
+
+            function forceLeaveToLobby() {
+                intentionalLeave = true;
+                if (playMode === 'online' && conn && conn.open) sendPacket({ type: 'PEER_LEFT' });
+                cleanupPeerOnly();
+                clearSavedSession();
+                gameState = null;
+                document.getElementById('leave-modal').classList.add('hidden');
+                document.getElementById('resign-modal').classList.add('hidden');
+                document.getElementById('resultModal').classList.add('hidden');
+                switchView('lobby');
+            }
+
+            function setupDanmakuInputEvents() {
+                const canvas = document.getElementById('danmaku-canvas');
+                const activeCanvasPointers = new Map(); // pointerId -> 'boss' | 'player'
+
+                const getNormalizedPos = (clientX, clientY, isTouch) => {
+                    const rect = canvas.getBoundingClientRect();
+                    return {
+                        nx: (clientX - rect.left) / rect.width,
+                        ny: (clientY - rect.top - (isTouch ? PLAYER_TOUCH_OFFSET_Y : 0)) / rect.height
+                    };
+                };
+
+                const updatePlayerFocusState = () => {
+                    let hasPlayerPointer = false;
+                    for (const role of activeCanvasPointers.values()) {
+                        if (role === 'player') {
+                            hasPlayerPointer = true;
+                            break;
+                        }
+                    }
+                    danmaku.playerFocus = hasPlayerPointer;
+                };
+
+                const applyCanvasPointerMove = (role, clientX, clientY, isTouch) => {
+                    if (!gameState || gameState.phase !== 'playing') return;
+                    const { nx, ny } = getNormalizedPos(clientX, clientY, isTouch);
+                    if (role === 'boss') {
+                        danmaku.bossX = Math.max(0.08, Math.min(0.92, nx));
+                    } else {
+                        danmaku.playerX = Math.max(0.05, Math.min(0.95, nx));
+                        danmaku.playerY = Math.max(0.28, Math.min(0.95, ny));
+                    }
+                };
+
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (!gameState || gameState.phase !== 'playing') return;
+                    if (e.cancelable) e.preventDefault();
+                    const isTouch = e.pointerType === 'touch';
+                    const { ny } = getNormalizedPos(e.clientX, e.clientY, isTouch);
+                    let role = 'player';
+                    if (myColor === 1 && playMode !== 'offline') {
+                        role = 'boss';
+                    } else if (playMode === 'offline' && ny < 0.28) {
+                        role = 'boss';
+                    }
+                    activeCanvasPointers.set(e.pointerId, role);
+                    if (role === 'player') danmaku.draggingPlayer = true;
+                    updatePlayerFocusState();
+                    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                    applyCanvasPointerMove(role, e.clientX, e.clientY, isTouch);
+                });
+
+                canvas.addEventListener('pointermove', (e) => {
+                    if (!activeCanvasPointers.has(e.pointerId)) return;
+                    if (e.cancelable) e.preventDefault();
+                    const role = activeCanvasPointers.get(e.pointerId);
+                    applyCanvasPointerMove(role, e.clientX, e.clientY, e.pointerType === 'touch');
+                });
+
+                const releaseCanvasPointer = (e) => {
+                    if (!activeCanvasPointers.has(e.pointerId)) return;
+                    activeCanvasPointers.delete(e.pointerId);
+                    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+                    updatePlayerFocusState();
+                    danmaku.draggingPlayer = danmaku.playerFocus;
+                };
+                canvas.addEventListener('pointerup', releaseCanvasPointer);
+                canvas.addEventListener('pointercancel', releaseCanvasPointer);
+
+                // ボス移動ボタン（pointerId 個別管理でスキル押下と干渉させない）
+                const leftPointers = new Set();
+                const rightPointers = new Set();
+                const recalcBossMoveDir = () => {
+                    if (leftPointers.size > 0 && rightPointers.size === 0) danmaku.bossMoveDir = -1;
+                    else if (rightPointers.size > 0 && leftPointers.size === 0) danmaku.bossMoveDir = 1;
+                    else danmaku.bossMoveDir = 0;
+                };
+
+                const bindHold = (id, pointerSet) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.addEventListener('pointerdown', (e) => {
+                        if (e.cancelable) e.preventDefault();
+                        pointerSet.add(e.pointerId);
+                        recalcBossMoveDir();
+                        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+                    });
+                    const releaseHold = (e) => {
+                        if (!pointerSet.has(e.pointerId)) return;
+                        pointerSet.delete(e.pointerId);
+                        recalcBossMoveDir();
+                        try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+                    };
+                    el.addEventListener('pointerup', releaseHold);
+                    el.addEventListener('pointercancel', releaseHold);
+                };
+                bindHold('btn-boss-left', leftPointers);
+                bindHold('btn-boss-right', rightPointers);
+
+                // スキルボタン・ボムボタンは pointerdown で即座に反応（同時押し・連打対応）
+                const bindInstantAction = (id, action) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.addEventListener('pointerdown', (e) => {
+                        if (e.cancelable) e.preventDefault();
+                        if (el.disabled) return;
+                        action();
+                    });
+                };
+
+                bindInstantAction('btn-skill-fan', () => triggerBossSkill('fan'));
+                bindInstantAction('btn-skill-circle', () => triggerBossSkill('circle'));
+                bindInstantAction('btn-skill-cross', () => triggerBossSkill('cross'));
+                bindInstantAction('btn-skill-laser', () => triggerBossSkill('laser'));
+                bindInstantAction('btn-skill-flower', () => triggerBossSkill('flower'));
+                bindInstantAction('btn-player-bomb', () => triggerPlayerBomb(false));
+            }
+
+            function bindAllEvents() {
+                setupDanmakuInputEvents();
+
+                document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+                    soundEnabled = !soundEnabled;
+                    document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+                    document.getElementById('sound-label').textContent = soundEnabled ? '音ON' : '音OFF';
+                });
+
+                document.querySelectorAll('.host-color-btn').forEach(b => b.addEventListener('click', () => {
+                    document.querySelectorAll('.host-color-btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    selectedLobbyColor = b.getAttribute('data-color');
+                }));
+                document.querySelectorAll('.ai-level-btn').forEach(b => b.addEventListener('click', () => {
+                    document.querySelectorAll('.ai-level-btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    selectedAiLevel = b.getAttribute('data-ai-level');
+                }));
+                document.querySelectorAll('.ai-color-btn').forEach(b => b.addEventListener('click', () => {
+                    document.querySelectorAll('.ai-color-btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    selectedAiColor = b.getAttribute('data-ai-color');
+                }));
+
+                document.getElementById('btn-create-room').addEventListener('click', createRoomFlow);
+                document.getElementById('btn-join-room').addEventListener('click', () => joinRoomFlow(document.getElementById('input-room-id').value));
+                document.getElementById('btn-local-mode').addEventListener('click', startOfflineLocalMode);
+                document.getElementById('btn-ai-mode').addEventListener('click', () => startAiMode());
+
+                const copyLink = () => { if (currentRoomId) copyTextFallback(getShareInviteUrl(), '招待リンクをコピーしました'); };
+                document.getElementById('btn-copy-link').addEventListener('click', copyLink);
+                document.getElementById('btn-header-copy-room').addEventListener('click', copyLink);
+                document.getElementById('btn-copy-id').addEventListener('click', () => { if (currentRoomId) copyTextFallback(currentRoomId, `ID「${currentRoomId}」をコピーしました`); });
+                document.getElementById('btn-invite-sns').addEventListener('click', openSnsInviteModal);
+                document.getElementById('btn-sns-copy-all').addEventListener('click', () => { copyTextFallback(getShareInviteUrl(), '招待URLをコピーしました'); document.getElementById('sns-invite-modal').classList.add('hidden'); });
+                document.getElementById('btn-close-sns-modal').addEventListener('click', () => document.getElementById('sns-invite-modal').classList.add('hidden'));
+
+                document.getElementById('btn-waiting-name-edit').addEventListener('click', () => {
+                    const nextName = sanitizeName(document.getElementById('input-waiting-name').value, myNickName);
+                    myNickName = nextName;
+                    if (myColor === 1) gameState.blackName = nextName; else gameState.whiteName = nextName;
+                    renderWaitingRoom();
+                    sendPacket({ type: 'UPDATE_NAME', color: myColor, name: nextName });
+                    sendStateSync();
+                });
+
+                document.getElementById('btn-toggle-ready').addEventListener('click', () => {
+                    if (!gameState || playMode !== 'online') return;
+                    if (gameState.phase === 'finished' && localNextWaiting) {
+                        localNextReady = !localNextReady;
+                        renderWaitingRoom();
+                        sendRematchStatusPacket();
+                        if (localNextReady && peerNextReady && isHost) applyRemoteRematchMeta({ inWaiting: true, ready: true });
+                        return;
+                    }
+                    if (isHost) {
+                        if (myColor === 1) gameState.blackReady = !gameState.blackReady; else gameState.whiteReady = !gameState.whiteReady;
+                        checkBothReadyAndStartMatch();
+                        sendStateSync();
+                        renderCurrentScreen();
+                    } else {
+                        const nr = !(myColor === 1 ? gameState.blackReady : gameState.whiteReady);
+                        if (myColor === 1) gameState.blackReady = nr; else gameState.whiteReady = nr;
+                        renderWaitingRoom();
+                        sendPacket({ type: 'PLAYER_READY', color: myColor, ready: nr, name: myNickName });
+                    }
+                });
+
+                const openLeave = () => document.getElementById('leave-modal').classList.remove('hidden');
+                document.getElementById('btn-leave-room').addEventListener('click', openLeave);
+                document.getElementById('btn-waiting-leave').addEventListener('click', openLeave);
+                document.getElementById('btn-game-leave').addEventListener('click', openLeave);
+                document.getElementById('btn-result-lobby').addEventListener('click', openLeave);
+                document.getElementById('btn-cancel-leave').addEventListener('click', () => document.getElementById('leave-modal').classList.add('hidden'));
+                document.getElementById('btn-confirm-leave').addEventListener('click', forceLeaveToLobby);
+
+                document.getElementById('btn-toggle-guide').addEventListener('click', () => {
+                    glowBullets = !glowBullets;
+                    document.getElementById('btn-toggle-guide').textContent = glowBullets ? '✨ 弾幕発光ON' : '✨ 弾幕発光OFF';
+                });
+
+                document.getElementById('btn-resign').addEventListener('click', () => document.getElementById('resign-modal').classList.remove('hidden'));
+                document.getElementById('btn-cancel-resign').addEventListener('click', () => document.getElementById('resign-modal').classList.add('hidden'));
+                document.getElementById('btn-confirm-resign').addEventListener('click', () => {
+                    document.getElementById('resign-modal').classList.add('hidden');
+                    if (playMode === 'online') sendPacket({ type: 'RESIGN' });
+                    finishGame(myColor === 1 ? 2 : 1, '降参しました');
+                });
+                document.getElementById('btn-show-result').addEventListener('click', () => { if (pendingResultScores) showResultModal(pendingResultScores.outcome); });
+
+                document.querySelectorAll('.quick-msg-btn').forEach(btn => btn.addEventListener('click', () => {
+                    if (playMode !== 'online') return;
+                    const msg = btn.textContent.trim();
+                    if (!ALLOWED_CHAT_MESSAGES.has(msg)) return;
+                    playSoundEffect('chat');
+                    showPlayerChatBubble(false, msg);
+                    sendPacket({ type: 'CHAT', text: msg });
+                }));
+
+                document.getElementById('finale-overlay').addEventListener('click', () => {
+                    clearTimeout(finaleChargeTimer);
+                    clearTimeout(finaleOverlayTimer);
+                    document.getElementById('finale-overlay').classList.add('hidden');
+                    if (pendingResultScores) showResultModal(pendingResultScores.outcome);
+                });
+
+                document.getElementById('btn-local-rematch-now').addEventListener('click', () => {
+                    document.getElementById('resultModal').classList.add('hidden');
+                    if (playMode === 'ai') startAiMode(myColor === 1 ? 2 : 1);
+                    else startOfflineLocalMode();
+                });
+
+                document.querySelectorAll('#rematch-option-list .rematch-opt-btn').forEach(btn => btn.addEventListener('click', () => {
+                    selectedRematchOption = btn.getAttribute('data-rematch-opt');
+                    document.querySelectorAll('#rematch-option-list .rematch-opt-btn').forEach(x => {
+                        const sel = x === btn;
+                        x.classList.toggle('selected', sel);
+                        x.querySelectorAll('span')[1].textContent = sel ? '✔' : '○';
+                    });
+                }));
+
+                document.getElementById('btn-start-next-match').addEventListener('click', () => {
+                    localNextWaiting = true;
+                    localNextReady = false;
+                    document.getElementById('resultModal').classList.add('hidden');
+                    sendRematchStatusPacket();
+                    renderCurrentScreen();
+                });
+            }
+
+            function bootstrapApp() {
+                bindAllEvents();
+                const urlRoomId = sanitizeRoomId(new URLSearchParams(window.location.search).get('room') || '');
+                if (urlRoomId && urlRoomId.length >= 4) {
+                    document.getElementById('input-room-id').value = urlRoomId;
+                    joinRoomFlow(urlRoomId);
+                    return;
+                }
+                const saved = loadSavedSession();
+                if (saved && saved.roomId && saved.gameState) {
+                    playMode = 'online';
+                    isHost = Boolean(saved.isHost);
+                    myColor = saved.myColor === 2 ? 2 : 1;
+                    myNickName = sanitizeName(saved.myNickName, getPlayerNameInput());
+                    gameState = saved.gameState;
+                    renderCurrentScreen();
+                    if (isHost) initHostPeer(saved.roomId, false);
+                    else initGuestPeer(saved.roomId, false);
+                    if (gameState.phase === 'playing') startDanmakuLoop();
+                    return;
+                }
+                switchView('lobby');
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrapApp);
+            else bootstrapApp();
+        })();
+    </script>
+</body>
+</html>
