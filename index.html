@@ -677,7 +677,7 @@
         .player-card-wrap {
             width: 100%;
             position: relative;
-            margin: 2px 0;
+            margin: 1px 0;
         }
 
         .player-card {
@@ -685,7 +685,7 @@
             background: rgba(15, 23, 42, 0.92);
             border: 2px solid #334155;
             border-radius: 12px;
-            padding: 6px 11px;
+            padding: 5px 10px;
             position: relative;
         }
 
@@ -710,8 +710,8 @@
         }
 
         .player-disc-icon {
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             flex-shrink: 0;
             box-shadow: 0 3px 7px rgba(0, 0, 0, 0.72);
@@ -805,7 +805,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            margin: 2px 0 4px;
+            margin: 1px 0 2px;
             position: relative;
             z-index: 15;
             flex: 1 1 auto;
@@ -817,7 +817,7 @@
             width: 100%;
             max-width: min(94vw, 370px);
             aspect-ratio: 3 / 4;
-            max-height: calc(100dvh - 320px);
+            max-height: calc(100dvh - 306px);
             border-radius: 14px;
             overflow: hidden;
             border: 2px solid rgba(148, 163, 184, 0.55);
@@ -834,22 +834,59 @@
             cursor: crosshair;
         }
 
-        /* 専用操作UI（ボス側 / 自機側 / オフライン両方） */
+        /* 専用操作UI（ボス側 / 自機側） */
         .danmaku-controls-wrap {
             width: 100%;
             max-width: 440px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            margin-top: 2px;
+            gap: 3px;
+            margin-top: 1px;
             flex-shrink: 0;
         }
 
         #boss-controls {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
             width: 100%;
+        }
+
+        /* 第2段階解禁：MPバー直上の横長ワイド・ラストスペルボタン */
+        .last-spell-btn {
+            width: 100%;
+            min-height: 38px;
+            background: linear-gradient(90deg, #991b1b 0%, #e11d48 35%, #f59e0b 65%, #b91c1c 100%);
+            border: 2px solid #fef08a;
+            color: #fffbeb;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            border-radius: 11px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.55), 0 0 22px rgba(225, 29, 72, 0.45);
+            animation: lastSpellGlow 1.8s ease-in-out infinite;
+            touch-action: none;
+        }
+
+        .last-spell-btn:disabled {
+            animation: none;
+            box-shadow: none;
+            opacity: 0.45;
+        }
+
+        @keyframes lastSpellGlow {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(251, 191, 36, 0.45), 0 0 18px rgba(225, 29, 72, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(254, 240, 138, 0.85), 0 0 28px rgba(244, 63, 94, 0.65);
+            }
         }
 
         .mp-bar-row {
@@ -863,7 +900,7 @@
 
         .mp-track {
             flex: 1;
-            height: 8px;
+            height: 7px;
             background: rgba(15, 23, 42, 0.95);
             border: 1px solid #475569;
             border-radius: 999px;
@@ -877,31 +914,19 @@
             transition: width 0.08s linear;
         }
 
-        /* 2段コンパクト配置（左端◀ / 右端▶ が2段ぶち抜き、中央に5スキル） */
+        /* 6スキル（3×2グリッド）＋左端◀／右端▶ぶち抜き */
         .boss-btn-grid {
             display: grid;
-            grid-template-columns: 40px 1fr 40px;
-            gap: 5px;
+            grid-template-columns: 38px 1fr 38px;
+            gap: 4px;
             align-items: stretch;
         }
 
-        .boss-skills-2row {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-        }
-
-        .boss-skill-row-3 {
+        .boss-skills-3x2 {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 4px;
-        }
-
-        .boss-skill-row-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 4px;
+            min-width: 0;
         }
 
         .danmaku-move-btn {
@@ -914,7 +939,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 70px;
+            min-height: 66px;
             touch-action: none;
         }
 
@@ -929,12 +954,18 @@
             align-items: center;
             justify-content: center;
             gap: 0px;
-            min-height: 33px;
-            font-size: 10px;
+            min-height: 31px;
+            font-size: 9.5px;
             font-weight: 900;
-            line-height: 1.15;
+            line-height: 1.12;
             box-shadow: 0 3px 8px rgba(244, 63, 94, 0.25);
             touch-action: none;
+        }
+
+        .danmaku-skill-btn.vertical {
+            background: linear-gradient(180deg, rgba(180, 83, 9, 0.92) 0%, rgba(120, 53, 15, 0.95) 100%);
+            border-color: #fbbf24;
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.28);
         }
 
         .danmaku-skill-btn.circle {
@@ -943,10 +974,10 @@
             box-shadow: 0 3px 8px rgba(168, 85, 247, 0.28);
         }
 
-        .danmaku-skill-btn.cross {
-            background: linear-gradient(180deg, rgba(154, 52, 18, 0.92) 0%, rgba(67, 20, 7, 0.95) 100%);
-            border-color: #fb923c;
-            box-shadow: 0 3px 8px rgba(249, 115, 22, 0.28);
+        .danmaku-skill-btn.lanes {
+            background: linear-gradient(180deg, rgba(15, 118, 110, 0.92) 0%, rgba(19, 78, 74, 0.95) 100%);
+            border-color: #2dd4bf;
+            box-shadow: 0 3px 8px rgba(45, 212, 191, 0.28);
         }
 
         .danmaku-skill-btn.laser {
@@ -962,7 +993,7 @@
         }
 
         .skill-cost {
-            font-size: 8.5px;
+            font-size: 8px;
             color: #fde047;
             font-weight: 800;
         }
@@ -984,13 +1015,13 @@
             background: rgba(15, 23, 42, 0.85);
             border: 1px solid #334155;
             border-radius: 10px;
-            padding: 7px 9px;
+            padding: 6px 9px;
             line-height: 1.25;
         }
 
         .btn-bomb {
-            min-width: 122px;
-            min-height: 44px;
+            min-width: 118px;
+            min-height: 42px;
             background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
             border: 2px solid #fde047;
             color: #fff;
@@ -1006,50 +1037,9 @@
             touch-action: none;
         }
 
-        .chat-scroll-bar {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            overflow-x: auto;
-            padding: 4px 2px 5px;
-            margin-top: 2px;
-            position: relative;
-            z-index: 18;
-            -webkit-overflow-scrolling: touch;
-            flex-shrink: 0;
-        }
-
-        .quick-msg-btn {
-            flex-shrink: 0;
-            background: #1e293b;
-            border: 1px solid #475569;
-            color: #e2e8f0;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 6px 11px;
-            min-height: 30px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .quick-msg-btn.angry {
-            background: rgba(136, 19, 55, 0.88);
-            border-color: rgba(244, 63, 94, 0.72);
-            color: #fecdd3;
-        }
-
-        .quick-msg-btn.hurry {
-            background: rgba(120, 53, 15, 0.88);
-            border-color: rgba(245, 158, 11, 0.72);
-            color: #fde68a;
-        }
-
         .controls-area {
             width: 100%;
-            margin-top: 4px;
+            margin-top: 2px;
             position: relative;
             z-index: 18;
             flex-shrink: 0;
@@ -1057,7 +1047,7 @@
 
         .action-grid-3 {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 6px;
         }
 
@@ -1067,7 +1057,7 @@
             color: #34d399;
             font-size: 11px;
             font-weight: 800;
-            padding: 7px 6px;
+            padding: 6px 6px;
             border-radius: 10px;
             text-align: center;
         }
@@ -1094,8 +1084,8 @@
             width: 100%;
             max-width: 560px;
             text-align: center;
-            margin-top: 6px;
-            padding-bottom: 2px;
+            margin-top: 4px;
+            padding-bottom: 1px;
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 0.06em;
@@ -1106,7 +1096,7 @@
 
         /* スマホ1画面収まり最適化 */
         body.in-game-mode {
-            padding: 4px 8px 4px;
+            padding: 3px 8px 3px;
             height: 100vh;
             height: 100svh;
             height: 100dvh;
@@ -1135,8 +1125,8 @@
             flex-shrink: 0;
         }
 
-        body.in-game-mode .brand-logo { width: 24px; height: 24px; border-radius: 7px; }
-        body.in-game-mode .brand-disc { width: 12px; height: 12px; }
+        body.in-game-mode .brand-logo { width: 22px; height: 22px; border-radius: 6px; }
+        body.in-game-mode .brand-disc { width: 11px; height: 11px; }
         body.in-game-mode .brand-title { font-size: 12px; }
         body.in-game-mode .brand-sub { font-size: 9px; }
         body.in-game-mode .pill-btn,
@@ -1484,12 +1474,6 @@
                 </div>
             </div>
 
-            <div class="divider-line">オフライン対戦</div>
-
-            <button id="btn-local-mode" type="button" class="btn-secondary">
-                <span>📱 1台で操作テスト（ボス＆自機）</span>
-            </button>
-
             <div class="divider-line">AIと対戦</div>
 
             <div class="sub-box" style="margin-bottom:0;">
@@ -1608,8 +1592,11 @@
 
             <!-- ゲーム専用操作UI -->
             <div class="danmaku-controls-wrap">
-                <!-- ボス側専用UI（5スキル・コンパクト2段） -->
+                <!-- ボス側専用UI（第2段階ラストスペル横長ボタン + 6スキル3×2グリッド） -->
                 <div id="boss-controls" class="hidden">
+                    <button id="btn-skill-lastspell" type="button" class="last-spell-btn hidden">
+                        <span>★ ラストスペル発動（1回限定）</span>
+                    </button>
                     <div class="mp-bar-row">
                         <span>MP</span>
                         <div class="mp-track"><div id="boss-mp-fill" class="mp-fill"></div></div>
@@ -1617,31 +1604,31 @@
                     </div>
                     <div class="boss-btn-grid">
                         <button id="btn-boss-left" type="button" class="danmaku-move-btn">◀</button>
-                        <div class="boss-skills-2row">
-                            <div class="boss-skill-row-3">
-                                <button id="btn-skill-fan" type="button" class="danmaku-skill-btn">
-                                    <span>扇状弾</span>
-                                    <span class="skill-cost">MP 18</span>
-                                </button>
-                                <button id="btn-skill-circle" type="button" class="danmaku-skill-btn circle">
-                                    <span>螺旋弾</span>
-                                    <span class="skill-cost">MP 32</span>
-                                </button>
-                                <button id="btn-skill-cross" type="button" class="danmaku-skill-btn cross">
-                                    <span>大玉交差</span>
-                                    <span class="skill-cost">MP 48</span>
-                                </button>
-                            </div>
-                            <div class="boss-skill-row-2">
-                                <button id="btn-skill-laser" type="button" class="danmaku-skill-btn laser">
-                                    <span>⚡ 予告線レーザー</span>
-                                    <span class="skill-cost">MP 55</span>
-                                </button>
-                                <button id="btn-skill-flower" type="button" class="danmaku-skill-btn flower">
-                                    <span>🌸 全方位花</span>
-                                    <span class="skill-cost">MP 65</span>
-                                </button>
-                            </div>
+                        <div class="boss-skills-3x2">
+                            <button id="btn-skill-fan" type="button" class="danmaku-skill-btn">
+                                <span>扇状弾</span>
+                                <span class="skill-cost">MP 18</span>
+                            </button>
+                            <button id="btn-skill-vertical" type="button" class="danmaku-skill-btn vertical">
+                                <span>真下連射</span>
+                                <span class="skill-cost">MP 30</span>
+                            </button>
+                            <button id="btn-skill-circle" type="button" class="danmaku-skill-btn circle">
+                                <span>螺旋弾</span>
+                                <span class="skill-cost">MP 32</span>
+                            </button>
+                            <button id="btn-skill-lanes" type="button" class="danmaku-skill-btn lanes">
+                                <span>檻レーン</span>
+                                <span class="skill-cost">MP 70</span>
+                            </button>
+                            <button id="btn-skill-laser" type="button" class="danmaku-skill-btn laser">
+                                <span>⚡ 予告線レーザー</span>
+                                <span class="skill-cost">MP 52</span>
+                            </button>
+                            <button id="btn-skill-flower" type="button" class="danmaku-skill-btn flower">
+                                <span>🌸 全方位花</span>
+                                <span class="skill-cost">MP 62</span>
+                            </button>
                         </div>
                         <button id="btn-boss-right" type="button" class="danmaku-move-btn">▶</button>
                     </div>
@@ -1658,17 +1645,6 @@
                         <span id="bomb-count-label">(2)</span>
                     </button>
                 </div>
-            </div>
-
-            <!-- 定型チャット（オンラインのみ表示） -->
-            <div id="quick-chat-bar" class="chat-scroll-bar">
-                <button type="button" class="quick-msg-btn">👋 よろしく！</button>
-                <button type="button" class="quick-msg-btn">👏 ナイス！</button>
-                <button type="button" class="quick-msg-btn">✨ うまい！</button>
-                <button type="button" class="quick-msg-btn angry">💢 許せない</button>
-                <button type="button" class="quick-msg-btn hurry">⏳ まだかな</button>
-                <button type="button" class="quick-msg-btn">🙏 ありがとう</button>
-                <button type="button" class="quick-msg-btn">🏳️ 参りました</button>
             </div>
 
             <!-- 下部プレイヤーカード（自分） -->
@@ -1696,7 +1672,6 @@
             <!-- アクションボタン -->
             <div class="controls-area">
                 <div class="action-grid-3">
-                    <button id="btn-toggle-guide" type="button" class="action-btn">✨ 弾幕発光ON</button>
                     <button id="btn-resign" type="button" class="action-btn amber">🏳️ 降参</button>
                     <button id="btn-show-result" type="button" class="action-btn result-reopen hidden">🏆 結果を見る</button>
                     <button id="btn-game-leave" type="button" class="action-btn rose">🚪 退出</button>
@@ -1846,17 +1821,95 @@
                 return '勇敢なハヤブサ';
             }
 
+            // AIレベル別チューニング（2D回避・未来予測・グリッド探索・決めボム）
             const AI_LEVEL_CONFIG = {
-                beginner: { label: '初級', botName: 'AI初級', bossCdMult: 1.45, playerSpeed: 0.72 },
-                intermediate: { label: '中級', botName: 'AI中級', bossCdMult: 1.12, playerSpeed: 0.92 },
-                advanced: { label: '上級', botName: 'AI上級', bossCdMult: 0.85, playerSpeed: 1.12 },
-                pro: { label: 'プロ', botName: 'AIプロ', bossCdMult: 0.65, playerSpeed: 1.35 }
+                beginner: {
+                    label: '初級',
+                    botName: 'AI初級',
+                    bossCdMult: 1.45,
+                    playerSpeed: 0.78,
+                    moveLerp: 5.5,
+                    lookaheadSteps: [0.15],
+                    gridCols: 5,
+                    gridRows: 3,
+                    gridRadiusX: 0.09,
+                    gridRadiusY: 0.07,
+                    bulletMargin: 0.022,
+                    laserReact: 0.55,
+                    laserMargin: 0.036,
+                    wallWeight: 18,
+                    aimWeight: 10,
+                    bombChance: 0.25,
+                    bombTriggerScore: 520,
+                    bombPanicDist: 0.032
+                },
+                intermediate: {
+                    label: '中級',
+                    botName: 'AI中級',
+                    bossCdMult: 1.12,
+                    playerSpeed: 0.96,
+                    moveLerp: 7.5,
+                    lookaheadSteps: [0.15, 0.30],
+                    gridCols: 7,
+                    gridRows: 3,
+                    gridRadiusX: 0.11,
+                    gridRadiusY: 0.08,
+                    bulletMargin: 0.028,
+                    laserReact: 0.85,
+                    laserMargin: 0.048,
+                    wallWeight: 26,
+                    aimWeight: 14,
+                    bombChance: 0.60,
+                    bombTriggerScore: 420,
+                    bombPanicDist: 0.038
+                },
+                advanced: {
+                    label: '上級',
+                    botName: 'AI上級',
+                    bossCdMult: 0.85,
+                    playerSpeed: 1.16,
+                    moveLerp: 10.0,
+                    lookaheadSteps: [0.15, 0.30, 0.45],
+                    gridCols: 7,
+                    gridRows: 5,
+                    gridRadiusX: 0.125,
+                    gridRadiusY: 0.09,
+                    bulletMargin: 0.034,
+                    laserReact: 1.15,
+                    laserMargin: 0.058,
+                    wallWeight: 36,
+                    aimWeight: 18,
+                    bombChance: 0.88,
+                    bombTriggerScore: 340,
+                    bombPanicDist: 0.044
+                },
+                pro: {
+                    label: 'プロ',
+                    botName: 'AIプロ',
+                    bossCdMult: 0.65,
+                    playerSpeed: 1.38,
+                    moveLerp: 13.5,
+                    lookaheadSteps: [0.15, 0.30, 0.45],
+                    gridCols: 9,
+                    gridRows: 5,
+                    gridRadiusX: 0.14,
+                    gridRadiusY: 0.105,
+                    bulletMargin: 0.038,
+                    laserReact: 1.40,
+                    laserMargin: 0.068,
+                    wallWeight: 48,
+                    aimWeight: 22,
+                    bombChance: 1.0,
+                    bombTriggerScore: 280,
+                    bombPanicDist: 0.048
+                }
             };
 
             const HEARTBEAT_INTERVAL_MS = 2000;
             const HEALTH_CHECK_INTERVAL_MS = 2500;
             const SILENT_RETRY_INTERVAL_MS = 1500;
             const RECONNECT_TIMEOUT_MS = 4000;
+            const PONG_STALE_MS = 4500; // ハーフオープン判定しきい値（4.5秒）
 
             const PEER_CONFIG = {
                 debug: 0,
@@ -1878,7 +1931,7 @@
 
             let peer = null;
             let conn = null;
-            let playMode = 'online'; // 'online' | 'offline' | 'ai'
+            let playMode = 'online'; // 'online' | 'ai'
             let isHost = false;
             let currentRoomId = '';
             let myColor = 1; // 1 = ボス(弾幕側), 2 = 自機(回避側)
@@ -1920,29 +1973,42 @@
             };
 
             // =========================================================
-            // 2. 弾幕シューティング ゲームバランス・定数（強化版）
+            // 2. 弾幕シューティング ゲームバランス・定数
             // =========================================================
-            const BOSS_MAX_HP = 2000;          // 2x buff from 1000
+            const BOSS_MAX_HP = 2000;
             const BOSS_MAX_MP = 100;
-            const BOSS_MP_REGEN = 26;          // up from 18
+            const BOSS_MP_REGEN = 32;
+            const BOSS_MAX_SPEED = 0.42;
             const PLAYER_MAX_LIVES = 3;
             const PLAYER_MAX_BOMBS = 2;
-            const BOMB_DAMAGE = 320;           // heavy close-range return damage
-            const BOMB_RADIUS_NORM = 0.44;     // ~160px on 360px wide canvas
+            const BOMB_DAMAGE = 130;
+            const BOMB_RADIUS_NORM = 0.44;
             const INVULN_DURATION = 1.8;
-            const PLAYER_SHOT_INTERVAL = 0.14; // slower from 0.11
-            const PLAYER_SHOT_DAMAGE = 10;     // down from 14
+            const PLAYER_SHOT_INTERVAL = 0.14;
+            const PLAYER_SHOT_DAMAGE = 8;
             const PLAYER_TOUCH_OFFSET_Y = 45;
+            const COUNTDOWN_DURATION_MS = 3000;
+            const POS_SYNC_INTERVAL_MS = 33;
 
-            const LASER_WARN_DURATION = 0.65;
+            const LASER_WARN_DURATION = 0.82;
             const LASER_FIRE_DURATION = 0.55;
 
+            const LANE_WARN_DURATION = 0.60;
+            const LANE_FIRE_DURATION = 1.80;
+
+            const SPELL_CARD_HP_THRESHOLD = 1000;
+            const SPELL_MP_REGEN_MULT = 1.30;
+            const SPELL_BULLET_SPEED_MULT = 1.14;
+            const BOMB_BARRIER_DURATION = 1.2;
+            const BOMB_BARRIER_DAMAGE_MULT = 0.5;
+
             const SKILL_CONFIG = {
-                fan:    { cost: 18, cd: 0.55 },
-                circle: { cost: 32, cd: 1.0 },
-                cross:  { cost: 48, cd: 1.6 },
-                laser:  { cost: 55, cd: 2.4 },
-                flower: { cost: 65, cd: 2.6 }
+                fan:      { cost: 18, cd: 0.55 },
+                vertical: { cost: 30, cd: 0.70 },
+                circle:   { cost: 32, cd: 1.00 },
+                lanes:    { cost: 70, cd: 4.00 },
+                laser:    { cost: 52, cd: 2.30 },
+                flower:   { cost: 62, cd: 2.70 }
             };
 
             const danmaku = {
@@ -1953,12 +2019,21 @@
                 canvasH: 480,
                 bossX: 0.5,
                 bossY: 0.15,
+                targetBossX: 0.5,
+                bossDragTargetX: null,
                 bossHp: BOSS_MAX_HP,
                 bossMp: BOSS_MAX_MP,
                 bossMoveDir: 0,
-                skillCd: { fan: 0, circle: 0, cross: 0, laser: 0, flower: 0 },
+                spellCardActive: false,
+                spellCardBannerTimer: 0,
+                lastSpellUsed: false,
+                lastSpellBannerTimer: 0,
+                bossBarrierTimer: 0,
+                skillCd: { fan: 0, vertical: 0, circle: 0, lanes: 0, laser: 0, flower: 0 },
                 playerX: 0.5,
                 playerY: 0.84,
+                targetPlayerX: 0.5,
+                targetPlayerY: 0.84,
                 playerLives: PLAYER_MAX_LIVES,
                 playerBombs: PLAYER_MAX_BOMBS,
                 playerFocus: false,
@@ -1970,14 +2045,22 @@
                 enemyBullets: [],
                 playerBullets: [],
                 lasers: [],
+                scheduledEvents: [],
                 bombRings: [],
                 floatingTexts: [],
                 stars: [],
                 lastPosSyncSent: 0,
+                lastSentBossX: -1,
+                lastSentPlayerX: -1,
+                lastSentPlayerY: -1,
+                lastSentPlayerFocus: false,
                 aiBossTimer: 0,
                 aiBossDir: 1,
                 aiPlayerPhase: 0,
-                draggingPlayer: false
+                aiBombCooldown: 0,
+                draggingPlayer: false,
+                matchStartAt: 0,
+                lastCountdownBeep: 0
             };
 
             for (let i = 0; i < 42; i++) {
@@ -1989,15 +2072,24 @@
                 });
             }
 
-            function resetDanmakuMatchState() {
+            function resetDanmakuMatchState(startAtMs) {
                 danmaku.bossX = 0.5;
                 danmaku.bossY = 0.15;
+                danmaku.targetBossX = 0.5;
+                danmaku.bossDragTargetX = null;
                 danmaku.bossHp = BOSS_MAX_HP;
                 danmaku.bossMp = BOSS_MAX_MP;
                 danmaku.bossMoveDir = 0;
-                danmaku.skillCd = { fan: 0, circle: 0, cross: 0, laser: 0, flower: 0 };
+                danmaku.spellCardActive = false;
+                danmaku.spellCardBannerTimer = 0;
+                danmaku.lastSpellUsed = false;
+                danmaku.lastSpellBannerTimer = 0;
+                danmaku.bossBarrierTimer = 0;
+                danmaku.skillCd = { fan: 0, vertical: 0, circle: 0, lanes: 0, laser: 0, flower: 0 };
                 danmaku.playerX = 0.5;
                 danmaku.playerY = 0.84;
+                danmaku.targetPlayerX = 0.5;
+                danmaku.targetPlayerY = 0.84;
                 danmaku.playerLives = PLAYER_MAX_LIVES;
                 danmaku.playerBombs = PLAYER_MAX_BOMBS;
                 danmaku.playerFocus = false;
@@ -2008,12 +2100,39 @@
                 danmaku.enemyBullets = [];
                 danmaku.playerBullets = [];
                 danmaku.lasers = [];
+                danmaku.scheduledEvents = [];
                 danmaku.bombRings = [];
                 danmaku.floatingTexts = [];
                 danmaku.aiBossTimer = 0.5;
+                danmaku.aiBombCooldown = 0;
                 danmaku.lastPosSyncSent = 0;
+                danmaku.lastSentBossX = -1;
+                danmaku.lastSentPlayerX = -1;
+                danmaku.lastSentPlayerY = -1;
+                danmaku.lastSentPlayerFocus = false;
                 danmaku.draggingPlayer = false;
+                danmaku.matchStartAt = (typeof startAtMs === 'number' && startAtMs > 0)
+                    ? startAtMs
+                    : (Date.now() + COUNTDOWN_DURATION_MS);
+                danmaku.lastCountdownBeep = 0;
+                if (gameState) gameState.matchStartAt = danmaku.matchStartAt;
                 updateDanmakuControlsUI();
+            }
+
+            function isMatchCountingDown() {
+                return Boolean(gameState && gameState.phase === 'playing' && danmaku.matchStartAt > Date.now());
+            }
+
+            function checkSpellCardTransition() {
+                if (danmaku.bossHp <= SPELL_CARD_HP_THRESHOLD && !danmaku.spellCardActive) {
+                    danmaku.spellCardActive = true;
+                    danmaku.spellCardBannerTimer = 1.4;
+                    danmaku.flashAlpha = 0.55;
+                    danmaku.flashColor = '#fb7185';
+                    triggerScreenShake();
+                    playSoundEffect('spell_card');
+                    updateDanmakuControlsUI();
+                }
             }
 
             // =========================================================
@@ -2059,6 +2178,19 @@
                 } else if (kind === 'laser_fire') {
                     playTone(140, 'sawtooth', now, 0.35, 0.14);
                     playTone(320, 'triangle', now, 0.35, 0.11);
+                } else if (kind === 'spell_card') {
+                    playTone(523.25, 'sawtooth', now, 0.38, 0.1);
+                    playTone(659.25, 'triangle', now + 0.05, 0.42, 0.12);
+                    playTone(783.99, 'triangle', now + 0.1, 0.45, 0.12);
+                    playTone(1046.5, 'sine', now + 0.16, 0.55, 0.15);
+                    playTone(1318.5, 'sine', now + 0.22, 0.6, 0.12);
+                } else if (kind === 'last_spell') {
+                    playTone(220, 'sawtooth', now, 0.65, 0.11);
+                    playTone(440, 'triangle', now + 0.04, 0.55, 0.13);
+                    playTone(554.37, 'triangle', now + 0.09, 0.55, 0.13);
+                    playTone(659.25, 'triangle', now + 0.14, 0.60, 0.14);
+                    playTone(880, 'sine', now + 0.20, 0.70, 0.16);
+                    playTone(1318.5, 'sine', now + 0.28, 0.75, 0.14);
                 } else if (kind === 'bomb') {
                     playTone(180, 'sawtooth', now, 0.35, 0.2);
                     playTone(90, 'sine', now, 0.45, 0.22);
@@ -2072,6 +2204,11 @@
                 } else if (kind === 'ready') {
                     playTone(587.33, 'sine', now, 0.08, 0.11);
                     playTone(880.00, 'triangle', now + 0.06, 0.14, 0.11);
+                } else if (kind === 'countdown') {
+                    playTone(660, 'triangle', now, 0.1, 0.1);
+                } else if (kind === 'start') {
+                    playTone(880, 'triangle', now, 0.18, 0.14);
+                    playTone(1318.5, 'sine', now + 0.06, 0.22, 0.12);
                 } else if (kind === 'victory_thunder') {
                     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', now + i * 0.09, 0.35, 0.15));
                 } else if (kind === 'defeat_heavy') {
@@ -2169,74 +2306,110 @@
             }
 
             // =========================================================
-            // 4. 弾幕発射・軌道計算（両端末で同一計算式・5スキル対応）
+            // 4. 弾幕発射・軌道計算（両端末で完全同期）
             // =========================================================
+            function spawnFlowerWave(x, y, angleOffset, waveIdx, spdMult) {
+                const petals = 6;
+                const count = waveIdx === 0 ? 30 : (waveIdx === 1 ? 26 : 24);
+                const dir = (waveIdx % 2 === 0) ? 1 : -1;
+                const baseSpeed = waveIdx === 0 ? 0.19 : (waveIdx === 1 ? 0.17 : 0.21);
+                const ampSpeed = waveIdx === 0 ? 0.18 : (waveIdx === 1 ? 0.16 : 0.17);
+                const color = waveIdx === 0 ? '#f472b6' : (waveIdx === 1 ? '#facc15' : '#fb7185');
+                const core = waveIdx === 1 ? '#ffffff' : '#fef08a';
+
+                for (let i = 0; i < count; i++) {
+                    const a = dir * (angleOffset + waveIdx * 0.21) + (Math.PI * 2 * i) / count;
+                    const wave = 0.5 + 0.5 * Math.cos(a * petals);
+                    const spd = (baseSpeed + wave * ampSpeed) * spdMult;
+                    danmaku.enemyBullets.push({
+                        x, y,
+                        vx: Math.cos(a) * spd,
+                        vy: Math.sin(a) * spd,
+                        r: 0.014 + wave * 0.004,
+                        color,
+                        core
+                    });
+                }
+            }
+
             function spawnDanmakuPattern(pattern, x, y, targetX, targetY, angleOffset) {
+                const isSpell = danmaku.spellCardActive;
+                const spdMult = isSpell ? SPELL_BULLET_SPEED_MULT : 1.0;
+
                 if (pattern === 'fan') {
-                    // 扇状弾：自機狙い7方向（速度・密度UP）
                     const baseAngle = Math.atan2(targetY - y, targetX - x);
-                    const count = 7;
-                    const spread = 0.21;
+                    const jitter = Math.sin(angleOffset * 3.1) * 0.06;
+                    const count = isSpell ? 9 : 7;
+                    const spread = isSpell ? 0.175 : 0.21;
                     for (let i = 0; i < count; i++) {
-                        const a = baseAngle + (i - (count - 1) / 2) * spread;
+                        const a = baseAngle + jitter + (i - (count - 1) / 2) * spread;
                         danmaku.enemyBullets.push({
                             x, y,
-                            vx: Math.cos(a) * 0.39,
-                            vy: Math.sin(a) * 0.39,
+                            vx: Math.cos(a) * 0.39 * spdMult,
+                            vy: Math.sin(a) * 0.39 * spdMult,
                             r: 0.017,
-                            color: '#fb7185',
-                            core: '#fff'
+                            color: isSpell ? '#ff3b6b' : '#fb7185',
+                            core: isSpell ? '#fef08a' : '#fff'
                         });
                     }
+                } else if (pattern === 'vertical') {
+                    // 檻レーン(lanes)併用時でも集中して動けばギリギリ避けられる密度に調整
+                    const rows = isSpell ? 4 : 3;
+                    const cols = isSpell ? 3 : 2;
+                    for (let r = 0; r < rows; r++) {
+                        const yOff = -r * 0.058;
+                        const rowStagger = (r % 2 === 0 ? -1 : 1) * 0.014;
+                        const sway = Math.sin(angleOffset * 3.8 + r * 0.85) * 0.018;
+                        for (let c = 0; c < cols; c++) {
+                            const normCol = c - (cols - 1) / 2;
+                            const cOff = normCol * 0.076 + rowStagger;
+                            const vx = (normCol * 0.068 + sway * 1.15) * spdMult;
+                            const vy = (0.49 + r * 0.022) * spdMult;
+                            danmaku.enemyBullets.push({
+                                x: Math.max(0.05, Math.min(0.95, x + cOff + sway * 0.35)),
+                                y: Math.max(0.04, y + 0.02 + yOff),
+                                vx,
+                                vy,
+                                r: 0.0105,
+                                color: '#fbbf24',
+                                core: '#ffffff'
+                            });
+                        }
+                    }
                 } else if (pattern === 'circle') {
-                    // 螺旋弾：回転しながら広がる円形弾（密度UP）
-                    const count = 22;
+                    const count = isSpell ? 32 : 28;
                     for (let i = 0; i < count; i++) {
                         const a = angleOffset + (Math.PI * 2 * i) / count;
-                        const spd = 0.26 + (i % 2 === 0 ? 0.04 : 0);
+                        const spd = ((isSpell ? 0.28 : 0.26) + (i % 2 === 0 ? 0.045 : 0)) * spdMult;
                         danmaku.enemyBullets.push({
                             x, y,
                             vx: Math.cos(a) * spd,
                             vy: Math.sin(a) * spd,
                             r: 0.015,
-                            color: '#c084fc',
-                            core: '#fef08a'
+                            color: isSpell ? '#e879f9' : '#c084fc',
+                            core: isSpell ? '#fff' : '#fef08a'
                         });
                     }
-                } else if (pattern === 'cross') {
-                    // 大玉交差：遅めだが読みにくい大玉＋左右からの交差弾
-                    for (let i = -2; i <= 2; i++) {
-                        const a = Math.PI / 2 + i * 0.28 + Math.sin(angleOffset) * 0.1;
-                        danmaku.enemyBullets.push({
-                            x, y,
-                            vx: Math.cos(a) * 0.19,
-                            vy: Math.sin(a) * 0.19,
-                            r: 0.032,
-                            color: '#fb923c',
-                            core: '#fef9c3'
+                } else if (pattern === 'lanes') {
+                    const laneCount = 4;
+                    const offsetShift = ((Math.sin(angleOffset * 2.3) + 1) / 2) * 0.06 - 0.03;
+                    for (let i = 0; i < laneCount; i++) {
+                        const lx = Math.max(0.08, Math.min(0.92, 0.13 + (i * 0.74) / (laneCount - 1) + offsetShift));
+                        danmaku.lasers.push({
+                            x: lx,
+                            y: 0.02,
+                            angle: Math.PI / 2,
+                            elapsed: 0,
+                            warnDur: LANE_WARN_DURATION,
+                            fireDur: LANE_FIRE_DURATION,
+                            beamHalf: 0.014,
+                            color: '#2dd4bf',
+                            warnColor: 'rgba(45, 212, 191, 0.9)',
+                            firedSound: false
                         });
                     }
-                    // 左右からの交差弾
-                    const crossRows = 5;
-                    for (let i = 0; i < crossRows; i++) {
-                        const sy = 0.16 + i * 0.12;
-                        danmaku.enemyBullets.push({
-                            x: 0.02, y: sy,
-                            vx: 0.31, vy: 0.13,
-                            r: 0.013,
-                            color: '#38bdf8',
-                            core: '#fff'
-                        });
-                        danmaku.enemyBullets.push({
-                            x: 0.98, y: sy,
-                            vx: -0.31, vy: 0.13,
-                            r: 0.013,
-                            color: '#f472b6',
-                            core: '#fff'
-                        });
-                    }
+                    playSoundEffect('laser_warn');
                 } else if (pattern === 'laser') {
-                    // 予告線レーザー：細い予告線 → 極太レーザー
                     const angle = Math.atan2(targetY - y, targetX - x);
                     danmaku.lasers.push({
                         x, y,
@@ -2244,54 +2417,118 @@
                         elapsed: 0,
                         warnDur: LASER_WARN_DURATION,
                         fireDur: LASER_FIRE_DURATION,
+                        beamHalf: 0.026,
+                        color: '#38bdf8',
+                        warnColor: 'rgba(251, 113, 133, 0.9)',
                         firedSound: false
                     });
                     playSoundEffect('laser_warn');
                 } else if (pattern === 'flower') {
-                    // 全方位花：2層構造で花びらのように広がる豪華な弾幕
-                    const petals = 6;
-                    const countOuter = 24;
-                    for (let i = 0; i < countOuter; i++) {
-                        const a = angleOffset + (Math.PI * 2 * i) / countOuter;
-                        const wave = 0.5 + 0.5 * Math.cos(a * petals);
-                        const spd = 0.18 + wave * 0.18;
-                        danmaku.enemyBullets.push({
+                    spawnFlowerWave(x, y, angleOffset, 0, spdMult);
+                    danmaku.scheduledEvents.push({
+                        delay: 0.34,
+                        fn: () => spawnFlowerWave(x, y, angleOffset, 1, spdMult)
+                    });
+                    danmaku.scheduledEvents.push({
+                        delay: 0.68,
+                        fn: () => spawnFlowerWave(x, y, angleOffset, 2, spdMult)
+                    });
+                } else if (pattern === 'lastspell') {
+                    danmaku.lastSpellUsed = true;
+                    danmaku.lastSpellBannerTimer = 1.9;
+                    danmaku.flashAlpha = 0.7;
+                    danmaku.flashColor = '#fde047';
+                    triggerScreenShake();
+                    playSoundEffect('last_spell');
+
+                    const baseDown = Math.PI / 2;
+                    const laserOffsets = [-0.88, -0.44, 0, 0.44, 0.88];
+                    for (const off of laserOffsets) {
+                        danmaku.lasers.push({
                             x, y,
-                            vx: Math.cos(a) * spd,
-                            vy: Math.sin(a) * spd,
-                            r: 0.015 + wave * 0.004,
-                            color: '#f472b6',
-                            core: '#fff'
+                            angle: baseDown + off,
+                            elapsed: 0,
+                            warnDur: 0.70,
+                            fireDur: 0.90,
+                            beamHalf: 0.022,
+                            color: '#f59e0b',
+                            warnColor: 'rgba(254, 240, 138, 0.95)',
+                            firedSound: false
                         });
                     }
-                    const countInner = 18;
-                    for (let i = 0; i < countInner; i++) {
-                        const a = -angleOffset + (Math.PI * 2 * i) / countInner;
-                        const wave = 0.5 + 0.5 * Math.sin(a * petals);
-                        const spd = 0.14 + wave * 0.13;
+
+                    const ringCount = 28;
+                    for (let i = 0; i < ringCount; i++) {
+                        const a = angleOffset + (Math.PI * 2 * i) / ringCount;
                         danmaku.enemyBullets.push({
                             x, y,
-                            vx: Math.cos(a) * spd,
-                            vy: Math.sin(a) * spd,
-                            r: 0.013,
-                            color: '#fde047',
-                            core: '#fff'
+                            vx: Math.cos(a) * 0.37 * spdMult,
+                            vy: Math.sin(a) * 0.37 * spdMult,
+                            r: 0.015,
+                            color: '#facc15',
+                            core: '#ffffff'
+                        });
+                        const a2 = -angleOffset + (Math.PI * 2 * (i + 0.5)) / ringCount;
+                        danmaku.enemyBullets.push({
+                            x, y,
+                            vx: Math.cos(a2) * 0.27 * spdMult,
+                            vy: Math.sin(a2) * 0.27 * spdMult,
+                            r: 0.014,
+                            color: '#fb7185',
+                            core: '#fef08a'
                         });
                     }
+
+                    danmaku.scheduledEvents.push({
+                        delay: 0.55,
+                        fn: () => {
+                            const aimAngle = Math.atan2(targetY - y, targetX - x);
+                            const fanCount = 11;
+                            for (let i = 0; i < fanCount; i++) {
+                                const a = aimAngle + (i - (fanCount - 1) / 2) * 0.135;
+                                danmaku.enemyBullets.push({
+                                    x, y,
+                                    vx: Math.cos(a) * 0.43 * spdMult,
+                                    vy: Math.sin(a) * 0.43 * spdMult,
+                                    r: 0.014,
+                                    color: '#38bdf8',
+                                    core: '#ffffff'
+                                });
+                            }
+                            const bigCount = 18;
+                            for (let i = 0; i < bigCount; i++) {
+                                const a = -angleOffset * 1.5 + (Math.PI * 2 * i) / bigCount;
+                                danmaku.enemyBullets.push({
+                                    x, y,
+                                    vx: Math.cos(a) * 0.21 * spdMult,
+                                    vy: Math.sin(a) * 0.21 * spdMult,
+                                    r: 0.025,
+                                    color: '#e11d48',
+                                    core: '#fef08a'
+                                });
+                            }
+                            playSoundEffect('fire');
+                        }
+                    });
+                    updateDanmakuControlsUI();
                 }
             }
 
             function triggerBossSkill(pattern) {
                 if (!gameState || gameState.phase !== 'playing') return;
+                if (isMatchCountingDown()) return;
                 if (playMode === 'online' && myColor !== 1) return;
                 if (playMode === 'ai' && myColor !== 1) return;
 
-                const cfg = SKILL_CONFIG[pattern];
-                if (!cfg) return;
-                if (danmaku.bossMp < cfg.cost || danmaku.skillCd[pattern] > 0) return;
-
-                danmaku.bossMp -= cfg.cost;
-                danmaku.skillCd[pattern] = cfg.cd;
+                if (pattern === 'lastspell') {
+                    if (!danmaku.spellCardActive || danmaku.lastSpellUsed) return;
+                } else {
+                    const cfg = SKILL_CONFIG[pattern];
+                    if (!cfg) return;
+                    if (danmaku.bossMp < cfg.cost || danmaku.skillCd[pattern] > 0) return;
+                    danmaku.bossMp -= cfg.cost;
+                    danmaku.skillCd[pattern] = cfg.cd;
+                }
                 danmaku.spiralOffset += 0.38;
 
                 const payload = {
@@ -2306,7 +2543,7 @@
                 };
 
                 spawnDanmakuPattern(payload.pattern, payload.x, payload.y, payload.targetX, payload.targetY, payload.angleOffset);
-                if (pattern !== 'laser') playSoundEffect('fire');
+                if (pattern !== 'laser' && pattern !== 'lanes' && pattern !== 'lastspell') playSoundEffect('fire');
                 if (playMode === 'online') {
                     sendPacket(payload);
                 }
@@ -2314,6 +2551,7 @@
 
             function triggerPlayerBomb(fromRemote = false, bombX = null, bombY = null) {
                 if (!gameState || gameState.phase !== 'playing') return;
+                if (!fromRemote && isMatchCountingDown()) return;
                 if (!fromRemote && danmaku.playerBombs <= 0) return;
 
                 const cx = bombX !== null ? bombX : danmaku.playerX;
@@ -2323,7 +2561,8 @@
                     danmaku.playerBombs = Math.max(0, danmaku.playerBombs - 1);
                 }
 
-                // 範囲制限（円形 160px 相当）内の敵弾のみ消去
+                danmaku.bossBarrierTimer = BOMB_BARRIER_DURATION;
+
                 const rSq = BOMB_RADIUS_NORM * BOMB_RADIUS_NORM;
                 danmaku.enemyBullets = danmaku.enemyBullets.filter(b => {
                     const dx = b.x - cx;
@@ -2331,7 +2570,6 @@
                     return dx * dx + dy * dy > rSq;
                 });
 
-                // 魔法陣＆衝撃波リング視覚演出（約0.8s）
                 danmaku.bombRings.push({
                     x: cx, y: cy,
                     radius: BOMB_RADIUS_NORM,
@@ -2349,13 +2587,15 @@
                     sendPacket({ type: 'PLAYER_BOMB', x: cx, y: cy });
                 }
 
-                // ボスがボム円形範囲内にいる場合のみ大ダメージ！
                 const bdx = danmaku.bossX - cx;
                 const bdy = danmaku.bossY - cy;
                 const bossInRange = (bdx * bdx + bdy * bdy) <= (BOMB_RADIUS_NORM + 0.05) * (BOMB_RADIUS_NORM + 0.05);
 
                 if (bossInRange) {
-                    spawnFloatingText(danmaku.bossX, danmaku.bossY - 0.08, `CRITICAL! -${BOMB_DAMAGE}`, '#fde047');
+                    const actualDmg = danmaku.bossBarrierTimer > 0
+                        ? Math.max(1, Math.round(BOMB_DAMAGE * BOMB_BARRIER_DAMAGE_MULT))
+                        : BOMB_DAMAGE;
+                    spawnFloatingText(danmaku.bossX, danmaku.bossY - 0.08, `CRITICAL! -${actualDmg}`, '#fde047');
                     if (playMode !== 'online' || myColor === 1) {
                         applyBossDamage(BOMB_DAMAGE);
                     }
@@ -2367,7 +2607,11 @@
 
             function applyBossDamage(dmg) {
                 if (!gameState || gameState.phase !== 'playing') return;
-                danmaku.bossHp = Math.max(0, danmaku.bossHp - dmg);
+                const effectiveDmg = danmaku.bossBarrierTimer > 0
+                    ? Math.max(1, Math.round(dmg * BOMB_BARRIER_DAMAGE_MULT))
+                    : dmg;
+                danmaku.bossHp = Math.max(0, danmaku.bossHp - effectiveDmg);
+                checkSpellCardTransition();
                 if (playMode === 'online' && myColor === 1) {
                     sendPacket({ type: 'BOSS_HP', hp: danmaku.bossHp });
                 }
@@ -2418,6 +2662,224 @@
                 danmaku.rafId = requestAnimationFrame(tick);
             }
 
+            // =========================================================
+            // 自機AI：2D移動・未来位置予測・グリッド探索・決めボム
+            // =========================================================
+            function evaluateAiCandidateDanger(cx, cy, curX, aiCfg, activeVerticalLaneXs) {
+                let score = 0;
+
+                // 1. 敵弾の危険度（現在位置＋未来位置予測 t = 0.15s / 0.30s / 0.45s）
+                const lookahead = aiCfg.lookaheadSteps || [0.15, 0.30, 0.45];
+                const bulletMargin = aiCfg.bulletMargin || 0.03;
+
+                for (let i = 0; i < danmaku.enemyBullets.length; i++) {
+                    const b = danmaku.enemyBullets[i];
+                    const hitSafe = b.r + bulletMargin;
+
+                    // 現在位置の距離チェック
+                    const dx0 = cx - b.x;
+                    const dy0 = cy - b.y;
+                    const d0Sq = dx0 * dx0 + dy0 * dy0;
+                    if (d0Sq < 0.036) {
+                        const d0 = Math.sqrt(d0Sq);
+                        if (d0 < hitSafe) {
+                            score += 950 + (hitSafe - d0) * 14000;
+                        } else if (d0 < hitSafe + 0.055) {
+                            const ratio = (hitSafe + 0.055 - d0) / 0.055;
+                            score += ratio * ratio * 160;
+                        }
+                    }
+
+                    // 未来予測位置の距離チェック
+                    for (let s = 0; s < lookahead.length; s++) {
+                        const t = lookahead[s];
+                        const bx = b.x + b.vx * t;
+                        const by = b.y + b.vy * t;
+                        if (bx < -0.05 || bx > 1.05 || by < -0.05 || by > 1.05) continue;
+
+                        const dx = cx - bx;
+                        const dy = cy - by;
+                        const dSq = dx * dx + dy * dy;
+                        if (dSq > 0.03) continue;
+
+                        const d = Math.sqrt(dSq);
+                        const timeWeight = (s === 0) ? 1.0 : (s === 1 ? 0.65 : 0.40);
+                        if (d < hitSafe) {
+                            score += (760 + (hitSafe - d) * 10000) * timeWeight;
+                        } else if (d < hitSafe + 0.06) {
+                            const ratio = (hitSafe + 0.06 - d) / 0.06;
+                            score += ratio * ratio * 110 * timeWeight;
+                        }
+                    }
+                }
+
+                // 2. レーザー・檻レーンの危険度（予告線段階から強いペナルティ）
+                const laserReact = aiCfg.laserReact || 0.85;
+                const laserMargin = aiCfg.laserMargin || 0.048;
+
+                for (let i = 0; i < danmaku.lasers.length; i++) {
+                    const l = danmaku.lasers[i];
+                    const beamHalf = typeof l.beamHalf === 'number' ? l.beamHalf : 0.024;
+                    const x2 = l.x + Math.cos(l.angle) * 1.6;
+                    const y2 = l.y + Math.sin(l.angle) * 1.6;
+                    const dSq = pointToSegmentDistSq(cx, cy, l.x, l.y, x2, y2);
+                    const safeDist = beamHalf + laserMargin;
+                    const isActive = l.elapsed >= l.warnDur;
+
+                    if (dSq < safeDist * safeDist) {
+                        const d = Math.sqrt(dSq);
+                        const ratio = (safeDist - d) / safeDist;
+                        const urgency = isActive ? 2.4 : (0.9 + Math.min(1, l.elapsed / Math.max(0.1, l.warnDur)) * 1.2);
+                        score += (340 + ratio * ratio * 1200) * urgency * laserReact;
+                    }
+                }
+
+                // 照射中の檻レーンを横切る候補点は絶対に選ばない
+                for (let i = 0; i < activeVerticalLaneXs.length; i++) {
+                    const lx = activeVerticalLaneXs[i];
+                    if ((curX < lx && cx >= lx - 0.022) || (curX > lx && cx <= lx + 0.022)) {
+                        score += 100000;
+                    }
+                }
+
+                // 3. 壁際ペナルティ（追い詰められないよう中央方向へ緩く引き戻す）
+                if (cx < 0.09) {
+                    score += (0.09 - cx) * 600 * aiCfg.wallWeight;
+                } else if (cx > 0.91) {
+                    score += (cx - 0.91) * 600 * aiCfg.wallWeight;
+                }
+                const centerDist = Math.abs(cx - 0.5);
+                score += centerDist * centerDist * (aiCfg.wallWeight * 0.8);
+
+                // 4. 基本位置（Y = 0.84 付近）維持ペナルティ
+                const dyBase = cy - 0.84;
+                score += dyBase * dyBase * 220;
+
+                // 5. ボス正面ボーナス（安全な範囲で自動ショットを当てに行く）
+                const dxBoss = Math.abs(cx - danmaku.bossX);
+                score += dxBoss * aiCfg.aimWeight;
+
+                // 6. 微小な移動コスト（チャタリング・震え防止）
+                const moveDist = Math.hypot(cx - curX, cy - danmaku.playerY);
+                score += moveDist * 14;
+
+                return score;
+            }
+
+            function updateAiPlayer(dt, aiCfg) {
+                if (danmaku.aiBombCooldown > 0) {
+                    danmaku.aiBombCooldown = Math.max(0, danmaku.aiBombCooldown - dt);
+                }
+
+                const activeVerticalLaneXs = [];
+                for (let i = 0; i < danmaku.lasers.length; i++) {
+                    const l = danmaku.lasers[i];
+                    if (Math.abs(Math.cos(l.angle)) < 0.25 && l.elapsed >= l.warnDur) {
+                        activeVerticalLaneXs.push(l.x);
+                    }
+                }
+
+                const curX = danmaku.playerX;
+                const curY = danmaku.playerY;
+                const minX = 0.06;
+                const maxX = 0.94;
+                const minY = 0.62;
+                const maxY = 0.90;
+
+                // グリッド探索で最安全の候補点(bestX, bestY)を決定
+                const cols = aiCfg.gridCols || 7;
+                const rows = aiCfg.gridRows || 3;
+                const radX = aiCfg.gridRadiusX || 0.11;
+                const radY = aiCfg.gridRadiusY || 0.08;
+
+                let bestX = curX;
+                let bestY = curY;
+                let bestScore = evaluateAiCandidateDanger(curX, curY, curX, aiCfg, activeVerticalLaneXs);
+
+                for (let r = 0; r < rows; r++) {
+                    const fy = rows === 1 ? 0 : (r / (rows - 1)) * 2 - 1;
+                    const cy = Math.max(minY, Math.min(maxY, curY + fy * radY));
+                    for (let c = 0; c < cols; c++) {
+                        const fx = cols === 1 ? 0 : (c / (cols - 1)) * 2 - 1;
+                        const cx = Math.max(minX, Math.min(maxX, curX + fx * radX));
+                        if (Math.abs(cx - curX) < 0.001 && Math.abs(cy - curY) < 0.001) continue;
+
+                        const s = evaluateAiCandidateDanger(cx, cy, curX, aiCfg, activeVerticalLaneXs);
+                        if (s < bestScore) {
+                            bestScore = s;
+                            bestX = cx;
+                            bestY = cy;
+                        }
+                    }
+                }
+
+                // 緊急ボム（決めボム）判定：回避不能な距離に敵弾または照射直前レーザーが迫っている場合
+                if (danmaku.playerBombs > 0 && danmaku.playerInvuln <= 0 && danmaku.aiBombCooldown <= 0) {
+                    let imminentHit = false;
+                    const panicDist = aiCfg.bombPanicDist || 0.038;
+
+                    for (let i = 0; i < danmaku.enemyBullets.length; i++) {
+                        const b = danmaku.enemyBullets[i];
+                        const dx0 = curX - b.x;
+                        const dy0 = curY - b.y;
+                        const d0 = Math.sqrt(dx0 * dx0 + dy0 * dy0);
+                        if (d0 < b.r + panicDist) {
+                            imminentHit = true;
+                            break;
+                        }
+                        const bx1 = b.x + b.vx * 0.12;
+                        const by1 = b.y + b.vy * 0.12;
+                        const d1 = Math.hypot(curX - bx1, curY - by1);
+                        if (d1 < b.r + 0.022 && bestScore >= (aiCfg.bombTriggerScore || 380)) {
+                            imminentHit = true;
+                            break;
+                        }
+                    }
+
+                    if (!imminentHit) {
+                        for (let i = 0; i < danmaku.lasers.length; i++) {
+                            const l = danmaku.lasers[i];
+                            const x2 = l.x + Math.cos(l.angle) * 1.6;
+                            const y2 = l.y + Math.sin(l.angle) * 1.6;
+                            const dSq = pointToSegmentDistSq(curX, curY, l.x, l.y, x2, y2);
+                            const beamHalf = typeof l.beamHalf === 'number' ? l.beamHalf : 0.024;
+                            const aboutToFire = l.elapsed >= l.warnDur - 0.18;
+                            if (aboutToFire && dSq < (beamHalf + 0.024) * (beamHalf + 0.024)) {
+                                imminentHit = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (imminentHit && bestScore >= (aiCfg.bombTriggerScore || 380)) {
+                        danmaku.aiBombCooldown = 0.65;
+                        if (Math.random() < (aiCfg.bombChance || 0.6)) {
+                            triggerPlayerBomb(false);
+                            return;
+                        }
+                    }
+                }
+
+                // 最適候補点へスムーズに2D移動
+                const smooth = Math.min(1, dt * (aiCfg.moveLerp || 8.0) * (aiCfg.playerSpeed || 1.0));
+                let nextX = curX + (bestX - curX) * smooth;
+                let nextY = curY + (bestY - curY) * smooth;
+
+                // 照射中の檻レーンを絶対に横切らないよう最終クランプ
+                for (let i = 0; i < activeVerticalLaneXs.length; i++) {
+                    const lx = activeVerticalLaneXs[i];
+                    const wallHalf = 0.014 + 0.022;
+                    if (curX < lx && nextX > lx - wallHalf) {
+                        nextX = lx - wallHalf;
+                    } else if (curX > lx && nextX < lx + wallHalf) {
+                        nextX = lx + wallHalf;
+                    }
+                }
+
+                danmaku.playerX = Math.max(minX, Math.min(maxX, nextX));
+                danmaku.playerY = Math.max(minY, Math.min(maxY, nextY));
+            }
+
             function updateDanmakuSimulation(dt) {
                 danmaku.elapsed += dt;
 
@@ -2427,56 +2889,108 @@
                     if (s.y > 1) { s.y = 0; s.x = Math.random(); }
                 }
 
+                // ボス移動（速度上限 BOSS_MAX_SPEED）
+                const canControlBoss = (playMode !== 'online' || myColor === 1);
+                if (canControlBoss) {
+                    const maxStep = BOSS_MAX_SPEED * dt;
+                    if (danmaku.bossMoveDir !== 0) {
+                        danmaku.bossX = Math.max(0.1, Math.min(0.9, danmaku.bossX + danmaku.bossMoveDir * maxStep));
+                    } else if (danmaku.bossDragTargetX !== null) {
+                        const diff = danmaku.bossDragTargetX - danmaku.bossX;
+                        if (Math.abs(diff) <= maxStep) {
+                            danmaku.bossX = danmaku.bossDragTargetX;
+                        } else {
+                            danmaku.bossX += Math.sign(diff) * maxStep;
+                        }
+                        danmaku.bossX = Math.max(0.1, Math.min(0.9, danmaku.bossX));
+                    }
+                }
+
+                // 受信側での指数補間（lerp）
+                if (playMode === 'online') {
+                    const smooth = 1 - Math.exp(-18 * dt);
+                    if (myColor === 2) {
+                        danmaku.bossX += (danmaku.targetBossX - danmaku.bossX) * smooth;
+                    } else if (myColor === 1) {
+                        danmaku.playerX += (danmaku.targetPlayerX - danmaku.playerX) * smooth;
+                        danmaku.playerY += (danmaku.targetPlayerY - danmaku.playerY) * smooth;
+                    }
+                }
+
+                // カウントダウン中
+                const nowMs = Date.now();
+                if (danmaku.matchStartAt > nowMs) {
+                    const remSec = Math.ceil((danmaku.matchStartAt - nowMs) / 1000);
+                    if (remSec !== danmaku.lastCountdownBeep) {
+                        danmaku.lastCountdownBeep = remSec;
+                        playSoundEffect('countdown');
+                    }
+                    syncLocalPositionIfNeeded();
+                    updateDanmakuControlsUI();
+                    return;
+                } else if (danmaku.lastCountdownBeep > 0) {
+                    danmaku.lastCountdownBeep = 0;
+                    playSoundEffect('start');
+                }
+
+                // 時間差追撃イベント処理
+                for (let i = danmaku.scheduledEvents.length - 1; i >= 0; i--) {
+                    const ev = danmaku.scheduledEvents[i];
+                    ev.delay -= dt;
+                    if (ev.delay <= 0) {
+                        danmaku.scheduledEvents.splice(i, 1);
+                        ev.fn();
+                    }
+                }
+
+                checkSpellCardTransition();
+                if (danmaku.spellCardBannerTimer > 0) {
+                    danmaku.spellCardBannerTimer = Math.max(0, danmaku.spellCardBannerTimer - dt);
+                }
+                if (danmaku.lastSpellBannerTimer > 0) {
+                    danmaku.lastSpellBannerTimer = Math.max(0, danmaku.lastSpellBannerTimer - dt);
+                }
+                if (danmaku.bossBarrierTimer > 0) {
+                    danmaku.bossBarrierTimer = Math.max(0, danmaku.bossBarrierTimer - dt);
+                }
+
                 // ボスMP自動回復＆CT減少
-                danmaku.bossMp = Math.min(BOSS_MAX_MP, danmaku.bossMp + BOSS_MP_REGEN * dt);
-                danmaku.skillCd.fan = Math.max(0, danmaku.skillCd.fan - dt);
-                danmaku.skillCd.circle = Math.max(0, danmaku.skillCd.circle - dt);
-                danmaku.skillCd.cross = Math.max(0, danmaku.skillCd.cross - dt);
-                danmaku.skillCd.laser = Math.max(0, danmaku.skillCd.laser - dt);
-                danmaku.skillCd.flower = Math.max(0, danmaku.skillCd.flower - dt);
+                const mpRegen = BOSS_MP_REGEN * (danmaku.spellCardActive ? SPELL_MP_REGEN_MULT : 1.0);
+                danmaku.bossMp = Math.min(BOSS_MAX_MP, danmaku.bossMp + mpRegen * dt);
+                for (const k of Object.keys(danmaku.skillCd)) {
+                    danmaku.skillCd[k] = Math.max(0, danmaku.skillCd[k] - dt);
+                }
 
                 if (danmaku.playerInvuln > 0) danmaku.playerInvuln = Math.max(0, danmaku.playerInvuln - dt);
                 if (danmaku.flashAlpha > 0) danmaku.flashAlpha = Math.max(0, danmaku.flashAlpha - dt * 2.2);
-
-                // ボス左右ボタン移動
-                if (danmaku.bossMoveDir !== 0 && (playMode !== 'online' || myColor === 1)) {
-                    danmaku.bossX = Math.max(0.1, Math.min(0.9, danmaku.bossX + danmaku.bossMoveDir * 0.55 * dt));
-                }
 
                 // AI動作（AI戦時）
                 if (playMode === 'ai') {
                     const aiCfg = AI_LEVEL_CONFIG[selectedAiLevel] || AI_LEVEL_CONFIG.intermediate;
                     if (myColor === 2) {
-                        danmaku.bossX += danmaku.aiBossDir * 0.28 * dt;
+                        danmaku.bossX += danmaku.aiBossDir * Math.min(BOSS_MAX_SPEED, 0.28) * dt;
                         if (danmaku.bossX > 0.85) danmaku.aiBossDir = -1;
                         if (danmaku.bossX < 0.15) danmaku.aiBossDir = 1;
                         danmaku.aiBossTimer -= dt;
                         if (danmaku.aiBossTimer <= 0) {
-                            const patterns = ['fan', 'circle', 'cross', 'laser', 'flower'];
-                            const p = patterns[Math.floor(Math.random() * patterns.length)];
-                            const cfg = SKILL_CONFIG[p];
-                            if (danmaku.bossMp >= cfg.cost && danmaku.skillCd[p] <= 0) {
-                                danmaku.bossMp -= cfg.cost;
-                                danmaku.skillCd[p] = cfg.cd;
+                            if (danmaku.spellCardActive && !danmaku.lastSpellUsed && Math.random() < 0.35) {
                                 danmaku.spiralOffset += 0.38;
-                                spawnDanmakuPattern(p, danmaku.bossX, danmaku.bossY, danmaku.playerX, danmaku.playerY, danmaku.spiralOffset);
+                                spawnDanmakuPattern('lastspell', danmaku.bossX, danmaku.bossY, danmaku.playerX, danmaku.playerY, danmaku.spiralOffset);
+                            } else {
+                                const patterns = ['fan', 'vertical', 'circle', 'lanes', 'laser', 'flower'];
+                                const p = patterns[Math.floor(Math.random() * patterns.length)];
+                                const cfg = SKILL_CONFIG[p];
+                                if (danmaku.bossMp >= cfg.cost && danmaku.skillCd[p] <= 0) {
+                                    danmaku.bossMp -= cfg.cost;
+                                    danmaku.skillCd[p] = cfg.cd;
+                                    danmaku.spiralOffset += 0.38;
+                                    spawnDanmakuPattern(p, danmaku.bossX, danmaku.bossY, danmaku.playerX, danmaku.playerY, danmaku.spiralOffset);
+                                }
                             }
                             danmaku.aiBossTimer = (0.7 + Math.random() * 0.55) * aiCfg.bossCdMult;
                         }
                     } else {
-                        danmaku.aiPlayerPhase += dt * 1.4 * aiCfg.playerSpeed;
-                        let dodgeX = 0;
-                        for (const b of danmaku.enemyBullets) {
-                            const dx = danmaku.playerX - b.x;
-                            const dy = danmaku.playerY - b.y;
-                            const d2 = dx * dx + dy * dy;
-                            if (d2 < 0.025 && d2 > 0.0001) {
-                                dodgeX += (dx / Math.sqrt(d2)) * 0.45;
-                            }
-                        }
-                        const targetX = Math.max(0.08, Math.min(0.92, danmaku.bossX + Math.sin(danmaku.aiPlayerPhase) * 0.24 + dodgeX));
-                        danmaku.playerX += (targetX - danmaku.playerX) * Math.min(1, dt * 4.5 * aiCfg.playerSpeed);
-                        danmaku.playerY = 0.84;
+                        updateAiPlayer(dt, aiCfg);
                     }
                 }
 
@@ -2526,7 +3040,7 @@
                     }
                 }
 
-                // レーザー更新＆線分判定
+                // レーザー・檻レーン更新＆線分判定
                 for (let i = danmaku.lasers.length - 1; i >= 0; i--) {
                     const l = danmaku.lasers[i];
                     l.elapsed += dt;
@@ -2543,7 +3057,7 @@
                         const x2 = l.x + Math.cos(l.angle) * 1.6;
                         const y2 = l.y + Math.sin(l.angle) * 1.6;
                         const dSq = pointToSegmentDistSq(danmaku.playerX, danmaku.playerY, l.x, l.y, x2, y2);
-                        const beamHalf = 0.026;
+                        const beamHalf = typeof l.beamHalf === 'number' ? l.beamHalf : 0.026;
                         if (dSq < (beamHalf + hitRadius) * (beamHalf + hitRadius)) {
                             handlePlayerHit();
                         }
@@ -2566,20 +3080,38 @@
                     if (ft.age >= ft.duration) danmaku.floatingTexts.splice(i, 1);
                 }
 
-                // オンライン位置同期（約12Hz）
-                if (playMode === 'online' && conn && conn.open) {
-                    const now = performance.now();
-                    if (now - danmaku.lastPosSyncSent > 80) {
+                syncLocalPositionIfNeeded();
+                updateDanmakuControlsUI();
+            }
+
+            function syncLocalPositionIfNeeded() {
+                if (playMode !== 'online' || !conn || !conn.open) return;
+                const now = performance.now();
+                if (now - danmaku.lastPosSyncSent < POS_SYNC_INTERVAL_MS) return;
+
+                if (myColor === 1) {
+                    if (Math.abs(danmaku.bossX - danmaku.lastSentBossX) > 0.0015) {
                         danmaku.lastPosSyncSent = now;
-                        if (myColor === 1) {
-                            sendPacket({ type: 'BOSS_POS', x: danmaku.bossX });
-                        } else {
-                            sendPacket({ type: 'PLAYER_POS', x: danmaku.playerX, y: danmaku.playerY, focus: danmaku.playerFocus });
-                        }
+                        danmaku.lastSentBossX = danmaku.bossX;
+                        sendPacket({ type: 'BOSS_POS', x: Number(danmaku.bossX.toFixed(4)) });
+                    }
+                } else {
+                    const moved = Math.abs(danmaku.playerX - danmaku.lastSentPlayerX) > 0.0015 ||
+                                  Math.abs(danmaku.playerY - danmaku.lastSentPlayerY) > 0.0015 ||
+                                  danmaku.playerFocus !== danmaku.lastSentPlayerFocus;
+                    if (moved) {
+                        danmaku.lastPosSyncSent = now;
+                        danmaku.lastSentPlayerX = danmaku.playerX;
+                        danmaku.lastSentPlayerY = danmaku.playerY;
+                        danmaku.lastSentPlayerFocus = danmaku.playerFocus;
+                        sendPacket({
+                            type: 'PLAYER_POS',
+                            x: Number(danmaku.playerX.toFixed(4)),
+                            y: Number(danmaku.playerY.toFixed(4)),
+                            focus: danmaku.playerFocus
+                        });
                     }
                 }
-
-                updateDanmakuControlsUI();
             }
 
             function handlePlayerHit() {
@@ -2608,26 +3140,43 @@
             // 5. 東方風プロシージャルキャラクター描画
             // =========================================================
             function drawTouhouBoss(ctx, bx, by, t) {
+                const isSpell = danmaku.spellCardActive;
                 ctx.save();
                 ctx.translate(bx, by);
 
-                // 背後に回転する豪華な魔法陣
+                if (isSpell) {
+                    const pulse = 1 + Math.sin(t * 9) * 0.08;
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 42 * pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 48 * pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
                 ctx.save();
-                ctx.rotate(t * 0.9);
-                ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
-                ctx.lineWidth = 1.6;
+                ctx.rotate(t * (isSpell ? 2.4 : 0.9));
+                ctx.strokeStyle = isSpell ? 'rgba(239, 68, 68, 0.85)' : 'rgba(244, 63, 94, 0.55)';
+                ctx.lineWidth = isSpell ? 2.2 : 1.6;
                 ctx.beginPath();
-                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.arc(0, 0, isSpell ? 37 : 34, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.beginPath();
-                ctx.arc(0, 0, 27, 0, Math.PI * 2);
+                ctx.arc(0, 0, isSpell ? 29 : 27, 0, Math.PI * 2);
                 ctx.stroke();
-                ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+                ctx.strokeStyle = isSpell ? 'rgba(253, 224, 71, 0.85)' : 'rgba(253, 224, 71, 0.45)';
                 ctx.beginPath();
                 for (let i = 0; i < 6; i++) {
                     const a = (i * Math.PI) / 3;
-                    const px = Math.cos(a) * 32;
-                    const py = Math.sin(a) * 32;
+                    const rHex = isSpell ? 35 : 32;
+                    const px = Math.cos(a) * rHex;
+                    const py = Math.sin(a) * rHex;
                     if (i === 0) ctx.moveTo(px, py);
                     else ctx.lineTo(px, py);
                 }
@@ -2635,13 +3184,41 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // 輝く羽（フェアリー/魔導ウイング）
+                if (danmaku.bossBarrierTimer > 0) {
+                    const bAlpha = Math.min(1, danmaku.bossBarrierTimer / 0.35);
+                    ctx.save();
+                    ctx.globalAlpha = bAlpha * 0.85;
+                    ctx.rotate(-t * 2.2);
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const a = (i * Math.PI) / 3;
+                        const px = Math.cos(a) * 44;
+                        const py = Math.sin(a) * 44;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 39, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                }
+
                 const wingFlap = Math.sin(t * 5.2) * 0.14;
                 [-1, 1].forEach(side => {
                     ctx.save();
                     ctx.scale(side, 1);
                     ctx.rotate(wingFlap);
-                    ctx.fillStyle = 'rgba(251, 113, 133, 0.38)';
+                    ctx.fillStyle = isSpell ? 'rgba(239, 68, 68, 0.5)' : 'rgba(251, 113, 133, 0.38)';
                     ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
                     ctx.lineWidth = 1;
                     ctx.beginPath();
@@ -2654,7 +3231,6 @@
                     ctx.restore();
                 });
 
-                // 揺れるツインテール
                 const sway = Math.sin(t * 3.8) * 3.5;
                 ctx.fillStyle = '#3b0764';
                 ctx.beginPath();
@@ -2668,7 +3244,6 @@
                 ctx.quadraticCurveTo(12, 10, 8, -4);
                 ctx.fill();
 
-                // ドレス（深紅×紫＋金トリム）
                 ctx.fillStyle = '#881337';
                 ctx.strokeStyle = '#fde047';
                 ctx.lineWidth = 1.2;
@@ -2681,7 +3256,6 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // 胸元のリボン
                 ctx.fillStyle = '#fb7185';
                 ctx.beginPath();
                 ctx.moveTo(0, 4);
@@ -2694,13 +3268,11 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // 顔（可愛いデフォルメ）
                 ctx.fillStyle = '#ffe4d6';
                 ctx.beginPath();
                 ctx.arc(0, -6, 10.5, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 前髪
                 ctx.fillStyle = '#4c1d95';
                 ctx.beginPath();
                 ctx.arc(0, -8, 11, Math.PI, 0);
@@ -2711,7 +3283,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // 目（赤い瞳）
                 ctx.fillStyle = '#e11d48';
                 ctx.beginPath();
                 ctx.arc(-4, -5, 2, 0, Math.PI * 2);
@@ -2723,7 +3294,6 @@
                 ctx.arc(3.4, -5.8, 0.7, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 大きなリボン付きカチューシャ
                 ctx.fillStyle = '#e11d48';
                 ctx.strokeStyle = '#fde047';
                 ctx.lineWidth = 1;
@@ -2743,7 +3313,6 @@
                 ctx.arc(0, -16, 3.2, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 浮遊するオーブ2つ
                 for (let i = 0; i < 2; i++) {
                     const oa = t * 2.8 + i * Math.PI;
                     const ox = Math.cos(oa) * 28;
@@ -2764,7 +3333,6 @@
                 ctx.save();
                 ctx.translate(px, py);
 
-                // 左右に浮かぶ陰陽玉（オプション）
                 [-1, 1].forEach(side => {
                     const ox = side * (focus ? 15 : 22);
                     const oy = -4 + Math.sin(t * 5 + side) * 2.5;
@@ -2785,7 +3353,6 @@
                     ctx.restore();
                 });
 
-                // 巫女スカート（赤のプリーツ袴）
                 ctx.fillStyle = '#dc2626';
                 ctx.beginPath();
                 ctx.moveTo(-7, 2);
@@ -2795,7 +3362,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // 白の巫女服上着＆袖
                 ctx.fillStyle = '#f8fafc';
                 ctx.beginPath();
                 ctx.moveTo(-12, -2);
@@ -2808,7 +3374,6 @@
                 ctx.fillRect(-12, 3, 4, 3);
                 ctx.fillRect(8, 3, 4, 3);
 
-                // サイドテール
                 const sway = Math.sin(t * 4.5) * 2;
                 ctx.fillStyle = '#1e1b4b';
                 ctx.beginPath();
@@ -2816,13 +3381,11 @@
                 ctx.ellipse(9, -2 - sway * 0.4, 3.5, 8, -0.2, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 頭（後ろ姿風・可愛らしい黒髪）
                 ctx.fillStyle = '#1e1b4b';
                 ctx.beginPath();
                 ctx.arc(0, -8, 9, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 大きな赤いリボン（後ろ頭）
                 ctx.fillStyle = '#ef4444';
                 ctx.strokeStyle = '#fecaca';
                 ctx.lineWidth = 0.9;
@@ -2842,7 +3405,6 @@
                 ctx.arc(0, -14, 2.5, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 東方風 当たり判定コア（ドラッグ中は光る極小コアを表示）
                 if (focus) {
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
                     ctx.strokeStyle = '#fb7185';
@@ -2875,15 +3437,13 @@
 
                 ctx.clearRect(0, 0, w, h);
 
-                // 背景
                 const bg = ctx.createLinearGradient(0, 0, 0, h);
-                bg.addColorStop(0, '#1e1038');
+                bg.addColorStop(0, danmaku.spellCardActive ? '#341028' : '#1e1038');
                 bg.addColorStop(0.5, '#090e24');
                 bg.addColorStop(1, '#030612');
                 ctx.fillStyle = bg;
                 ctx.fillRect(0, 0, w, h);
 
-                // ボスエリア境界線（上25%）
                 ctx.strokeStyle = 'rgba(244, 63, 94, 0.22)';
                 ctx.setLineDash([6, 6]);
                 ctx.beginPath();
@@ -2892,7 +3452,6 @@
                 ctx.stroke();
                 ctx.setLineDash([]);
 
-                // 星
                 ctx.fillStyle = 'rgba(226, 232, 240, 0.6)';
                 for (const s of danmaku.stars) {
                     ctx.beginPath();
@@ -2900,7 +3459,6 @@
                     ctx.fill();
                 }
 
-                // 自機ボムの有効範囲魔法陣・衝撃波リング
                 for (const ring of danmaku.bombRings) {
                     const p = ring.age / ring.duration;
                     const alpha = Math.max(0, 1 - p);
@@ -2931,13 +3489,12 @@
                     ctx.restore();
                 }
 
-                // 自機ショット（お札風）
                 ctx.fillStyle = 'rgba(56, 189, 248, 0.88)';
                 for (const b of danmaku.playerBullets) {
                     ctx.fillRect(b.x * w - 2.5, b.y * h - 10, 5, 16);
                 }
 
-                // 予告線レーザー
+                // 予告線レーザー・檻レーン描画
                 for (const l of danmaku.lasers) {
                     const lx = l.x * w;
                     const ly = l.y * h;
@@ -2945,8 +3502,9 @@
                     const ey = ly + Math.sin(l.angle) * (w * 1.8);
                     ctx.save();
                     if (l.elapsed < l.warnDur) {
-                        const blink = Math.sin(l.elapsed * 32) > 0 ? 0.9 : 0.35;
-                        ctx.strokeStyle = `rgba(251, 113, 133, ${blink})`;
+                        const blink = Math.sin(l.elapsed * 32) > 0 ? 0.92 : 0.35;
+                        ctx.strokeStyle = l.warnColor || `rgba(251, 113, 133, ${blink})`;
+                        ctx.globalAlpha = blink;
                         ctx.lineWidth = 2.5;
                         ctx.setLineDash([8, 6]);
                         ctx.beginPath();
@@ -2956,8 +3514,9 @@
                         ctx.setLineDash([]);
                     } else {
                         const fp = (l.elapsed - l.warnDur) / l.fireDur;
-                        const beamW = Math.max(4, (1 - fp * 0.65) * 28);
-                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                        const maxBeamPx = (typeof l.beamHalf === 'number' ? l.beamHalf : 0.026) * w * 3.0;
+                        const beamW = Math.max(4, (1 - fp * 0.55) * maxBeamPx);
+                        ctx.strokeStyle = l.color || 'rgba(56, 189, 248, 0.85)';
                         ctx.lineWidth = beamW;
                         ctx.lineCap = 'round';
                         ctx.beginPath();
@@ -2974,19 +3533,16 @@
                     ctx.restore();
                 }
 
-                // ボス描画（東方風・魔導少女）
                 const bx = danmaku.bossX * w;
                 const by = danmaku.bossY * h;
                 drawTouhouBoss(ctx, bx, by, t);
 
-                // ボス上部HPバー
                 const hpRatio = Math.max(0, danmaku.bossHp / BOSS_MAX_HP);
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
                 ctx.fillRect(bx - 38, by - 40, 76, 7);
-                ctx.fillStyle = hpRatio > 0.3 ? '#fb7185' : '#fde047';
+                ctx.fillStyle = danmaku.spellCardActive ? '#ef4444' : (hpRatio > 0.3 ? '#fb7185' : '#fde047');
                 ctx.fillRect(bx - 37, by - 39, 74 * hpRatio, 5);
 
-                // 自機描画（東方風・巫女少女）
                 const px = danmaku.playerX * w;
                 const py = danmaku.playerY * h;
                 const blinkSkip = danmaku.playerInvuln > 0 && Math.floor(danmaku.playerInvuln * 12) % 2 === 0;
@@ -2994,7 +3550,6 @@
                     drawTouhouPlayer(ctx, px, py, t, danmaku.playerFocus);
                 }
 
-                // 敵弾描画
                 for (const b of danmaku.enemyBullets) {
                     const ex = b.x * w;
                     const ey = b.y * h;
@@ -3002,7 +3557,7 @@
                     if (glowBullets) {
                         ctx.fillStyle = b.color;
                         ctx.beginPath();
-                        ctx.arc(ex, ey, er * 1.25, 0, Math.PI * 2);
+                        ctx.arc(ex, ey, er * (danmaku.spellCardActive ? 1.42 : 1.25), 0, Math.PI * 2);
                         ctx.fill();
                     } else {
                         ctx.fillStyle = b.color;
@@ -3016,7 +3571,6 @@
                     ctx.fill();
                 }
 
-                // フローティングテキスト（CRITICAL! / OUT OF RANGE）
                 for (const ft of danmaku.floatingTexts) {
                     const alpha = Math.max(0, 1 - ft.age / ft.duration);
                     ctx.save();
@@ -3031,6 +3585,68 @@
                     ctx.restore();
                 }
 
+                // SPELL CARD! カットイン帯
+                if (danmaku.spellCardBannerTimer > 0) {
+                    const p = danmaku.spellCardBannerTimer / 1.4;
+                    const alpha = p < 0.25 ? p / 0.25 : (p > 0.85 ? (1 - p) / 0.15 : 1);
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+                    const grad = ctx.createLinearGradient(0, h * 0.08, w, h * 0.08);
+                    grad.addColorStop(0, 'rgba(136, 19, 55, 0.92)');
+                    grad.addColorStop(0.5, 'rgba(225, 29, 72, 0.95)');
+                    grad.addColorStop(1, 'rgba(136, 19, 55, 0.92)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, h * 0.06, w, 40);
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, h * 0.06);
+                    ctx.lineTo(w, h * 0.06);
+                    ctx.moveTo(0, h * 0.06 + 40);
+                    ctx.lineTo(w, h * 0.06 + 40);
+                    ctx.stroke();
+                    ctx.font = '900 22px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#fef08a';
+                    ctx.strokeStyle = '#4c0519';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText('SPELL CARD!', w / 2, h * 0.06 + 20);
+                    ctx.fillText('SPELL CARD!', w / 2, h * 0.06 + 20);
+                    ctx.restore();
+                }
+
+                // LAST SPELL! カットイン帯
+                if (danmaku.lastSpellBannerTimer > 0) {
+                    const p = danmaku.lastSpellBannerTimer / 1.9;
+                    const alpha = p < 0.2 ? p / 0.2 : (p > 0.85 ? (1 - p) / 0.15 : 1);
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+                    const grad = ctx.createLinearGradient(0, h * 0.22, w, h * 0.22);
+                    grad.addColorStop(0, 'rgba(127, 29, 29, 0.94)');
+                    grad.addColorStop(0.5, 'rgba(217, 119, 6, 0.96)');
+                    grad.addColorStop(1, 'rgba(127, 29, 29, 0.94)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, h * 0.22, w, 46);
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, h * 0.22);
+                    ctx.lineTo(w, h * 0.22);
+                    ctx.moveTo(0, h * 0.22 + 46);
+                    ctx.lineTo(w, h * 0.22 + 46);
+                    ctx.stroke();
+                    ctx.font = '900 22px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#fffbeb';
+                    ctx.strokeStyle = '#450a0a';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText('★ LAST SPELL! ★', w / 2, h * 0.22 + 23);
+                    ctx.fillText('★ LAST SPELL! ★', w / 2, h * 0.22 + 23);
+                    ctx.restore();
+                }
+
                 // 左上HUD（残機・ボム残数）
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                 ctx.fillRect(8, 8, 128, 40);
@@ -3040,7 +3656,41 @@
                 ctx.fillStyle = '#fde047';
                 ctx.fillText('ボム: ' + '★'.repeat(danmaku.playerBombs) + '☆'.repeat(Math.max(0, PLAYER_MAX_BOMBS - danmaku.playerBombs)), 14, 41);
 
-                // ボム・被弾フラッシュ
+                // カウントダウン演出（3 → 2 → 1 → START!）
+                const remMs = danmaku.matchStartAt - Date.now();
+                if (remMs > -550 && danmaku.matchStartAt > 0) {
+                    ctx.save();
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    if (remMs > 0) {
+                        const sec = Math.ceil(remMs / 1000);
+                        const frac = (remMs % 1000) / 1000;
+                        const scale = 0.9 + frac * 0.35;
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.translate(w / 2, h / 2);
+                        ctx.scale(scale, scale);
+                        ctx.font = '900 76px sans-serif';
+                        ctx.lineWidth = 8;
+                        ctx.strokeStyle = 'rgba(15, 23, 42, 0.95)';
+                        ctx.strokeText(String(sec), 0, 0);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText(String(sec), 0, 0);
+                    } else {
+                        const p = Math.min(1, Math.abs(remMs) / 550);
+                        ctx.globalAlpha = 1 - p;
+                        ctx.translate(w / 2, h / 2);
+                        ctx.scale(1 + p * 0.25, 1 + p * 0.25);
+                        ctx.font = '900 44px sans-serif';
+                        ctx.lineWidth = 7;
+                        ctx.strokeStyle = 'rgba(15, 23, 42, 0.95)';
+                        ctx.strokeText('START!', 0, 0);
+                        ctx.fillStyle = '#34d399';
+                        ctx.fillText('START!', 0, 0);
+                    }
+                    ctx.restore();
+                }
+
                 if (danmaku.flashAlpha > 0) {
                     ctx.fillStyle = danmaku.flashColor;
                     ctx.globalAlpha = danmaku.flashAlpha;
@@ -3056,20 +3706,30 @@
                     mpFill.style.width = `${Math.round((danmaku.bossMp / BOSS_MAX_MP) * 100)}%`;
                     mpText.textContent = `${Math.floor(danmaku.bossMp)}/${BOSS_MAX_MP}`;
                 }
+                const countingDown = isMatchCountingDown();
+
+                const lsBtn = document.getElementById('btn-skill-lastspell');
+                if (lsBtn) {
+                    const showLastSpell = danmaku.spellCardActive && !danmaku.lastSpellUsed;
+                    lsBtn.classList.toggle('hidden', !showLastSpell);
+                    lsBtn.disabled = countingDown || !showLastSpell;
+                }
+
                 const setSkillBtn = (id, key) => {
                     const el = document.getElementById(id);
-                    if (el) el.disabled = danmaku.bossMp < SKILL_CONFIG[key].cost || danmaku.skillCd[key] > 0;
+                    if (el) el.disabled = countingDown || danmaku.bossMp < SKILL_CONFIG[key].cost || danmaku.skillCd[key] > 0;
                 };
                 setSkillBtn('btn-skill-fan', 'fan');
+                setSkillBtn('btn-skill-vertical', 'vertical');
                 setSkillBtn('btn-skill-circle', 'circle');
-                setSkillBtn('btn-skill-cross', 'cross');
+                setSkillBtn('btn-skill-lanes', 'lanes');
                 setSkillBtn('btn-skill-laser', 'laser');
                 setSkillBtn('btn-skill-flower', 'flower');
 
                 const bombBtn = document.getElementById('btn-player-bomb');
                 const bombLbl = document.getElementById('bomb-count-label');
                 if (bombLbl) bombLbl.textContent = `(${danmaku.playerBombs})`;
-                if (bombBtn) bombBtn.disabled = danmaku.playerBombs <= 0;
+                if (bombBtn) bombBtn.disabled = countingDown || danmaku.playerBombs <= 0;
 
                 const topStatus = document.getElementById('top-player-status');
                 const botStatus = document.getElementById('bottom-player-status');
@@ -3130,6 +3790,7 @@
                     hostColor: effectiveHostColor,
                     phase: phase || 'waiting',
                     matchSeq: (gameState && typeof gameState.matchSeq === 'number') ? gameState.matchSeq : 1,
+                    matchStartAt: 0,
                     blackName: effectiveHostColor === 1 ? safeHostName : safeGuestName,
                     whiteName: effectiveHostColor === 1 ? safeGuestName : safeHostName,
                     blackReady: effectiveHostColor === 1 ? Boolean(hostReady) : Boolean(guestReady),
@@ -3206,7 +3867,7 @@
                 dot.className = 'status-dot';
                 if (state === 'waiting') dot.classList.add('amber');
                 else if (state === 'error') dot.classList.add('rose');
-                else if (state === 'local' || state === 'ai') dot.classList.add('indigo');
+                else if (state === 'ai') dot.classList.add('indigo');
                 label.textContent = text;
             }
 
@@ -3285,6 +3946,9 @@
                     ready: Boolean(localNextReady),
                     mode: selectedRematchOption,
                     initiatorColor: myColor,
+                    hostColor: gameState.hostColor,
+                    blackName: gameState.blackName,
+                    whiteName: gameState.whiteName,
                     senderName: myNickName,
                     matchSeq: gameState.matchSeq || 1
                 });
@@ -3299,11 +3963,20 @@
                     state: gameState,
                     senderName: myNickName,
                     senderColor: myColor,
+                    matchStartAt: danmaku.matchStartAt || gameState.matchStartAt || 0,
+                    battleMeta: gameState.phase === 'playing' ? {
+                        bossHp: danmaku.bossHp,
+                        playerLives: danmaku.playerLives,
+                        playerBombs: danmaku.playerBombs
+                    } : null,
                     rematchMeta: {
                         inWaiting: Boolean(localNextWaiting),
                         ready: Boolean(localNextReady),
                         mode: selectedRematchOption,
-                        initiatorColor: myColor
+                        initiatorColor: myColor,
+                        hostColor: gameState.hostColor,
+                        blackName: gameState.blackName,
+                        whiteName: gameState.whiteName
                     }
                 });
             }
@@ -3320,9 +3993,13 @@
                 }, HEARTBEAT_INTERVAL_MS);
                 healthCheckTimer = setInterval(() => {
                     if (playMode !== 'online' || intentionalLeave || !currentRoomId) return;
-                    if (!peer || peer.destroyed) triggerAutoReconnect();
-                    else if (!conn || !conn.open) {
+                    const pongStale = (Date.now() - lastPongAt) > PONG_STALE_MS;
+                    if (!peer || peer.destroyed) {
+                        triggerAutoReconnect();
+                    } else if (!conn || !conn.open) {
                         if (!isHost && !guestRetryTimer) scheduleGuestReconnect();
+                    } else if (pongStale) {
+                        triggerAutoReconnect();
                     }
                 }, HEALTH_CHECK_INTERVAL_MS);
             }
@@ -3332,6 +4009,7 @@
                 if (isReconnectingNow && Date.now() - reconnectStartedAt < RECONNECT_TIMEOUT_MS) return;
                 isReconnectingNow = true;
                 reconnectStartedAt = Date.now();
+                cleanupPeerOnly();
                 if (isHost) initHostPeer(currentRoomId, true);
                 else initGuestPeer(currentRoomId, true);
                 setTimeout(() => { isReconnectingNow = false; }, 1500);
@@ -3342,8 +4020,13 @@
                 const now = Date.now();
                 if (now - lastResumeHandledAt < 900) return;
                 lastResumeHandledAt = now;
-                if (conn && conn.open) sendStateSync();
-                else triggerAutoReconnect();
+                const pongStale = (now - lastPongAt) > PONG_STALE_MS;
+                if (conn && conn.open && !pongStale) {
+                    sendStateSync();
+                    renderCurrentScreen();
+                } else {
+                    triggerAutoReconnect();
+                }
             }
 
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') handlePageResume(); });
@@ -3437,6 +4120,8 @@
                             sendPacket({ type: 'PLAYER_READY', color: myColor, ready: myReady, name: myNickName });
                         } else if (gameState && gameState.phase === 'finished' && localNextWaiting) {
                             sendRematchStatusPacket();
+                        } else if (gameState && gameState.phase === 'playing') {
+                            sendStateSync();
                         }
                     } else if (gameState) {
                         sendStateSync();
@@ -3466,18 +4151,18 @@
                 if (data.type === 'PING') { sendPacket({ type: 'PONG' }); return; }
                 if (data.type === 'PONG') { lastPongAt = Date.now(); return; }
 
-                // 軽量弾幕同期パケット
                 if (data.type === 'BOSS_POS') {
-                    if (myColor === 2) danmaku.bossX = Math.max(0.08, Math.min(0.92, Number(data.x) || 0.5));
+                    if (myColor === 2) danmaku.targetBossX = Math.max(0.08, Math.min(0.92, Number(data.x) || 0.5));
                     return;
                 }
                 if (data.type === 'DANMAKU_FIRE') {
                     spawnDanmakuPattern(data.pattern, data.x, data.y, data.targetX, data.targetY, data.angleOffset || 0);
-                    if (data.pattern !== 'laser') playSoundEffect('fire');
+                    if (data.pattern !== 'laser' && data.pattern !== 'lanes' && data.pattern !== 'lastspell') playSoundEffect('fire');
                     return;
                 }
                 if (data.type === 'BOSS_HP') {
                     danmaku.bossHp = Math.max(0, Number(data.hp) || 0);
+                    checkSpellCardTransition();
                     if (danmaku.bossHp <= 0 && gameState && gameState.phase === 'playing') {
                         finishGame(2, '自機がボスのHPを0にしました！');
                     }
@@ -3485,8 +4170,8 @@
                 }
                 if (data.type === 'PLAYER_POS') {
                     if (myColor === 1) {
-                        danmaku.playerX = Math.max(0.05, Math.min(0.95, Number(data.x) || 0.5));
-                        danmaku.playerY = Math.max(0.28, Math.min(0.95, Number(data.y) || 0.84));
+                        danmaku.targetPlayerX = Math.max(0.05, Math.min(0.95, Number(data.x) || 0.5));
+                        danmaku.targetPlayerY = Math.max(0.28, Math.min(0.95, Number(data.y) || 0.84));
                         danmaku.playerFocus = Boolean(data.focus);
                     }
                     return;
@@ -3507,7 +4192,6 @@
                     return;
                 }
 
-                // 既存ルーム・待機・結果・チャット系
                 if (data.type === 'HELLO_GUEST' && isHost && gameState) {
                     const gName = sanitizeName(data.name, generateRandomAnimalNickname(myNickName));
                     if (gameState.hostColor === 1) gameState.whiteName = gName;
@@ -3567,6 +4251,14 @@
                     if (data.rematchMeta) {
                         applyRemoteRematchMeta(data.rematchMeta);
                     }
+                    if (data.battleMeta && gameState.phase === 'playing') {
+                        if (typeof data.battleMeta.bossHp === 'number') {
+                            danmaku.bossHp = data.battleMeta.bossHp;
+                            checkSpellCardTransition();
+                        }
+                        if (typeof data.battleMeta.playerLives === 'number') danmaku.playerLives = data.battleMeta.playerLives;
+                        if (typeof data.battleMeta.playerBombs === 'number') danmaku.playerBombs = data.battleMeta.playerBombs;
+                    }
                     if (prevPhase !== 'playing' && gameState.phase === 'playing') {
                         localNextWaiting = false;
                         localNextReady = false;
@@ -3574,7 +4266,8 @@
                         peerNextReady = false;
                         hasShownFinishModalForCurrentMatch = false;
                         document.getElementById('resultModal').classList.add('hidden');
-                        resetDanmakuMatchState();
+                        const syncStartAt = data.matchStartAt || gameState.matchStartAt || (Date.now() + COUNTDOWN_DURATION_MS);
+                        resetDanmakuMatchState(syncStartAt);
                         startDanmakuLoop();
                         playSoundEffect('ready');
                     }
@@ -3610,8 +4303,7 @@
             // =========================================================
             function renderCurrentScreen() {
                 if (!gameState) { switchView('lobby'); return; }
-                if (playMode === 'offline') setConnectionBadge('local', '1台でテスト');
-                else if (playMode === 'ai') setConnectionBadge('ai', `AI対戦（${(AI_LEVEL_CONFIG[selectedAiLevel] || AI_LEVEL_CONFIG.intermediate).label}）`);
+                if (playMode === 'ai') setConnectionBadge('ai', `AI対戦（${(AI_LEVEL_CONFIG[selectedAiLevel] || AI_LEVEL_CONFIG.intermediate).label}）`);
                 else setConnectionBadge(conn && conn.open ? 'connected' : 'waiting', conn && conn.open ? (gameState.phase === 'playing' ? '対戦中' : '相手入室済み') : '接続待ち');
 
                 if (gameState.phase === 'waiting' || (gameState.phase === 'finished' && localNextWaiting)) {
@@ -3625,10 +4317,12 @@
 
             function renderWaitingRoom() {
                 ensureOwnNicknameInState();
-                document.getElementById('wait-black-name').textContent = gameState.blackName;
-                document.getElementById('wait-white-name').textContent = gameState.whiteName;
-                const bOk = isValidPlayerNickname(gameState.blackName);
-                const wOk = isValidPlayerNickname(gameState.whiteName);
+                const bName = gameState.blackName;
+                const wName = gameState.whiteName;
+                document.getElementById('wait-black-name').textContent = bName;
+                document.getElementById('wait-white-name').textContent = wName;
+                const bOk = isValidPlayerNickname(bName);
+                const wOk = isValidPlayerNickname(wName);
                 const bReady = (gameState.phase === 'finished' && localNextWaiting) ? (myColor === 1 ? localNextReady : peerNextReady) : gameState.blackReady;
                 const wReady = (gameState.phase === 'finished' && localNextWaiting) ? (myColor === 2 ? localNextReady : peerNextReady) : gameState.whiteReady;
                 const bBadge = document.getElementById('wait-black-badge');
@@ -3654,16 +4348,8 @@
 
                 const bossCtrl = document.getElementById('boss-controls');
                 const playerCtrl = document.getElementById('player-controls');
-                if (playMode === 'offline') {
-                    bossCtrl.classList.remove('hidden');
-                    playerCtrl.classList.remove('hidden');
-                } else {
-                    bossCtrl.classList.toggle('hidden', myColor !== 1);
-                    playerCtrl.classList.toggle('hidden', myColor !== 2);
-                }
-
-                const chatBarEl = document.getElementById('quick-chat-bar');
-                if (chatBarEl) chatBarEl.classList.toggle('hidden', playMode !== 'online');
+                bossCtrl.classList.toggle('hidden', myColor !== 1);
+                playerCtrl.classList.toggle('hidden', myColor !== 2);
 
                 const isFinished = gameState.phase === 'finished';
                 document.getElementById('btn-resign').classList.toggle('hidden', isFinished);
@@ -3674,10 +4360,12 @@
             function checkBothReadyAndStartMatch() {
                 if (!gameState || !isHost) return;
                 if (isValidPlayerNickname(gameState.blackName) && isValidPlayerNickname(gameState.whiteName) && gameState.blackReady && gameState.whiteReady) {
+                    const startAt = Date.now() + COUNTDOWN_DURATION_MS;
                     gameState.phase = 'playing';
                     gameState.matchSeq = (gameState.matchSeq || 1) + 1;
+                    gameState.matchStartAt = startAt;
                     hasShownFinishModalForCurrentMatch = false;
-                    resetDanmakuMatchState();
+                    resetDanmakuMatchState(startAt);
                     startDanmakuLoop();
                     playSoundEffect('ready');
                 }
@@ -3690,9 +4378,7 @@
                 gameState.winReason = reasonText;
                 hasShownFinishModalForCurrentMatch = true;
 
-                const outcome = playMode === 'offline'
-                    ? (winnerColor === 1 ? 'victory_red' : 'victory_blue')
-                    : (winnerColor === myColor ? 'victory' : 'defeat');
+                const outcome = winnerColor === myColor ? 'victory' : 'defeat';
                 pendingResultScores = { outcome };
 
                 if (playMode === 'online') sendStateSync();
@@ -3746,6 +4432,31 @@
                 pill.className = `seat-badge ${conn && conn.open ? 'ready' : 'joined'}`;
             }
 
+            function resolveNextHostColor(opt, prevHostColor, initiatorColor) {
+                if (opt === 'swap') return prevHostColor === 1 ? 2 : 1;
+                if (opt === 'random') return Math.random() < 0.5 ? 1 : 2;
+                const initIsHost = (initiatorColor === prevHostColor);
+                if (opt === 'me_black') return initIsHost ? 1 : 2;
+                if (opt === 'me_white') return initIsHost ? 2 : 1;
+                return prevHostColor;
+            }
+
+            function applyRoleSwapInState(nextHostColor) {
+                if (!gameState) return;
+                const prevHost = gameState.hostColor;
+                if (nextHostColor === prevHost) return;
+                const prevBlackName = gameState.blackName;
+                const prevWhiteName = gameState.whiteName;
+                const prevBlackReady = gameState.blackReady;
+                const prevWhiteReady = gameState.whiteReady;
+                gameState.hostColor = nextHostColor;
+                gameState.blackName = prevWhiteName;
+                gameState.whiteName = prevBlackName;
+                gameState.blackReady = prevWhiteReady;
+                gameState.whiteReady = prevBlackReady;
+                myColor = isHost ? nextHostColor : (nextHostColor === 1 ? 2 : 1);
+            }
+
             function applyRemoteRematchMeta(meta) {
                 if (!meta || !gameState || gameState.phase !== 'finished') return;
                 if (typeof meta.inWaiting === 'boolean') peerNextWaiting = meta.inWaiting;
@@ -3753,21 +4464,29 @@
                     peerNextReady = meta.ready;
                     if (peerNextReady) peerNextWaiting = true;
                 }
+                if ((meta.hostColor === 1 || meta.hostColor === 2) && meta.hostColor !== gameState.hostColor) {
+                    applyRoleSwapInState(meta.hostColor);
+                }
+                if (isValidPlayerNickname(meta.blackName)) gameState.blackName = meta.blackName;
+                if (isValidPlayerNickname(meta.whiteName)) gameState.whiteName = meta.whiteName;
+                if (meta.mode) selectedRematchOption = meta.mode;
+
                 if (localNextReady && peerNextReady && isHost) {
                     const prevHost = gameState.hostColor;
-                    const nextHost = selectedRematchOption === 'swap' ? (prevHost === 1 ? 2 : 1) : (selectedRematchOption === 'me_white' ? 2 : 1);
+                    const startAt = Date.now() + COUNTDOWN_DURATION_MS;
                     gameState = buildInitialGameState({
                         hostName: prevHost === 1 ? gameState.blackName : gameState.whiteName,
                         guestName: prevHost === 1 ? gameState.whiteName : gameState.blackName,
-                        hostColor: nextHost,
+                        hostColor: prevHost,
                         phase: 'playing',
                         hostReady: true,
                         guestReady: true
                     });
-                    myColor = nextHost;
+                    gameState.matchStartAt = startAt;
+                    myColor = prevHost;
                     localNextWaiting = false; localNextReady = false; peerNextWaiting = false; peerNextReady = false;
                     document.getElementById('resultModal').classList.add('hidden');
-                    resetDanmakuMatchState();
+                    resetDanmakuMatchState(startAt);
                     startDanmakuLoop();
                     sendStateSync();
                     renderCurrentScreen();
@@ -3805,19 +4524,6 @@
                 initGuestPeer(roomId, false);
             }
 
-            function startOfflineLocalMode() {
-                getAudioContext();
-                cleanupPeerOnly();
-                clearSavedSession();
-                playMode = 'offline';
-                isHost = true;
-                myColor = 1;
-                gameState = buildInitialGameState({ hostName: 'ボス(操作可)', guestName: '自機(操作可)', hostColor: 1, phase: 'playing', hostReady: true, guestReady: true });
-                resetDanmakuMatchState();
-                renderCurrentScreen();
-                startDanmakuLoop();
-            }
-
             function startAiMode(overrideColor) {
                 getAudioContext();
                 cleanupPeerOnly();
@@ -3847,7 +4553,7 @@
 
             function setupDanmakuInputEvents() {
                 const canvas = document.getElementById('danmaku-canvas');
-                const activeCanvasPointers = new Map(); // pointerId -> 'boss' | 'player'
+                const activeCanvasPointers = new Map();
 
                 const getNormalizedPos = (clientX, clientY, isTouch) => {
                     const rect = canvas.getBoundingClientRect();
@@ -3872,7 +4578,7 @@
                     if (!gameState || gameState.phase !== 'playing') return;
                     const { nx, ny } = getNormalizedPos(clientX, clientY, isTouch);
                     if (role === 'boss') {
-                        danmaku.bossX = Math.max(0.08, Math.min(0.92, nx));
+                        danmaku.bossDragTargetX = Math.max(0.08, Math.min(0.92, nx));
                     } else {
                         danmaku.playerX = Math.max(0.05, Math.min(0.95, nx));
                         danmaku.playerY = Math.max(0.28, Math.min(0.95, ny));
@@ -3883,13 +4589,7 @@
                     if (!gameState || gameState.phase !== 'playing') return;
                     if (e.cancelable) e.preventDefault();
                     const isTouch = e.pointerType === 'touch';
-                    const { ny } = getNormalizedPos(e.clientX, e.clientY, isTouch);
-                    let role = 'player';
-                    if (myColor === 1 && playMode !== 'offline') {
-                        role = 'boss';
-                    } else if (playMode === 'offline' && ny < 0.28) {
-                        role = 'boss';
-                    }
+                    const role = (myColor === 1) ? 'boss' : 'player';
                     activeCanvasPointers.set(e.pointerId, role);
                     if (role === 'player') danmaku.draggingPlayer = true;
                     updatePlayerFocusState();
@@ -3906,7 +4606,9 @@
 
                 const releaseCanvasPointer = (e) => {
                     if (!activeCanvasPointers.has(e.pointerId)) return;
+                    const role = activeCanvasPointers.get(e.pointerId);
                     activeCanvasPointers.delete(e.pointerId);
+                    if (role === 'boss') danmaku.bossDragTargetX = null;
                     try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
                     updatePlayerFocusState();
                     danmaku.draggingPlayer = danmaku.playerFocus;
@@ -3914,7 +4616,6 @@
                 canvas.addEventListener('pointerup', releaseCanvasPointer);
                 canvas.addEventListener('pointercancel', releaseCanvasPointer);
 
-                // ボス移動ボタン（pointerId 個別管理でスキル押下と干渉させない）
                 const leftPointers = new Set();
                 const rightPointers = new Set();
                 const recalcBossMoveDir = () => {
@@ -3944,7 +4645,6 @@
                 bindHold('btn-boss-left', leftPointers);
                 bindHold('btn-boss-right', rightPointers);
 
-                // スキルボタン・ボムボタンは pointerdown で即座に反応（同時押し・連打対応）
                 const bindInstantAction = (id, action) => {
                     const el = document.getElementById(id);
                     if (!el) return;
@@ -3955,9 +4655,11 @@
                     });
                 };
 
+                bindInstantAction('btn-skill-lastspell', () => triggerBossSkill('lastspell'));
                 bindInstantAction('btn-skill-fan', () => triggerBossSkill('fan'));
+                bindInstantAction('btn-skill-vertical', () => triggerBossSkill('vertical'));
                 bindInstantAction('btn-skill-circle', () => triggerBossSkill('circle'));
-                bindInstantAction('btn-skill-cross', () => triggerBossSkill('cross'));
+                bindInstantAction('btn-skill-lanes', () => triggerBossSkill('lanes'));
                 bindInstantAction('btn-skill-laser', () => triggerBossSkill('laser'));
                 bindInstantAction('btn-skill-flower', () => triggerBossSkill('flower'));
                 bindInstantAction('btn-player-bomb', () => triggerPlayerBomb(false));
@@ -3990,7 +4692,6 @@
 
                 document.getElementById('btn-create-room').addEventListener('click', createRoomFlow);
                 document.getElementById('btn-join-room').addEventListener('click', () => joinRoomFlow(document.getElementById('input-room-id').value));
-                document.getElementById('btn-local-mode').addEventListener('click', startOfflineLocalMode);
                 document.getElementById('btn-ai-mode').addEventListener('click', () => startAiMode());
 
                 const copyLink = () => { if (currentRoomId) copyTextFallback(getShareInviteUrl(), '招待リンクをコピーしました'); };
@@ -4052,11 +4753,6 @@
                 document.getElementById('btn-cancel-leave').addEventListener('click', () => document.getElementById('leave-modal').classList.add('hidden'));
                 document.getElementById('btn-confirm-leave').addEventListener('click', forceLeaveToLobby);
 
-                document.getElementById('btn-toggle-guide').addEventListener('click', () => {
-                    glowBullets = !glowBullets;
-                    document.getElementById('btn-toggle-guide').textContent = glowBullets ? '✨ 弾幕発光ON' : '✨ 弾幕発光OFF';
-                });
-
                 document.getElementById('btn-resign').addEventListener('click', () => document.getElementById('resign-modal').classList.remove('hidden'));
                 document.getElementById('btn-cancel-resign').addEventListener('click', () => document.getElementById('resign-modal').classList.add('hidden'));
                 document.getElementById('btn-confirm-resign').addEventListener('click', () => {
@@ -4065,15 +4761,6 @@
                     finishGame(myColor === 1 ? 2 : 1, '降参しました');
                 });
                 document.getElementById('btn-show-result').addEventListener('click', () => { if (pendingResultScores) showResultModal(pendingResultScores.outcome); });
-
-                document.querySelectorAll('.quick-msg-btn').forEach(btn => btn.addEventListener('click', () => {
-                    if (playMode !== 'online') return;
-                    const msg = btn.textContent.trim();
-                    if (!ALLOWED_CHAT_MESSAGES.has(msg)) return;
-                    playSoundEffect('chat');
-                    showPlayerChatBubble(false, msg);
-                    sendPacket({ type: 'CHAT', text: msg });
-                }));
 
                 document.getElementById('finale-overlay').addEventListener('click', () => {
                     clearTimeout(finaleChargeTimer);
@@ -4085,7 +4772,6 @@
                 document.getElementById('btn-local-rematch-now').addEventListener('click', () => {
                     document.getElementById('resultModal').classList.add('hidden');
                     if (playMode === 'ai') startAiMode(myColor === 1 ? 2 : 1);
-                    else startOfflineLocalMode();
                 });
 
                 document.querySelectorAll('#rematch-option-list .rematch-opt-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -4098,10 +4784,15 @@
                 }));
 
                 document.getElementById('btn-start-next-match').addEventListener('click', () => {
+                    if (gameState && playMode === 'online') {
+                        const nextHostColor = resolveNextHostColor(selectedRematchOption, gameState.hostColor, myColor);
+                        applyRoleSwapInState(nextHostColor);
+                    }
                     localNextWaiting = true;
                     localNextReady = false;
                     document.getElementById('resultModal').classList.add('hidden');
                     sendRematchStatusPacket();
+                    sendStateSync();
                     renderCurrentScreen();
                 });
             }
