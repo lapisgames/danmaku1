@@ -1133,6 +1133,38 @@
         body.in-game-mode .leave-mini-btn { padding: 3px 8px; font-size: 10px; }
         body.in-game-mode .header-sub-row { padding: 2px 8px; border-radius: 8px; }
 
+        /* PCブラウザ（横長・大画面）レスポンシブ最適化 */
+        @media (min-width: 768px) {
+            body {
+                padding: 14px 16px 24px;
+            }
+            .app-header,
+            .main-wrap,
+            .game-wrap,
+            .danmaku-controls-wrap {
+                max-width: 520px;
+            }
+            .danmaku-stage-wrap {
+                max-width: 460px;
+                max-height: calc(100dvh - 280px);
+                aspect-ratio: 3 / 4;
+            }
+            body.in-game-mode {
+                padding: 10px 16px 10px;
+            }
+            body.in-game-mode .app-header {
+                gap: 5px;
+                margin-bottom: 6px;
+            }
+            body.in-game-mode .brand-logo { width: 28px; height: 28px; border-radius: 8px; }
+            body.in-game-mode .brand-disc { width: 14px; height: 14px; }
+            body.in-game-mode .brand-title { font-size: 14px; }
+            body.in-game-mode .brand-sub { font-size: 10px; }
+            body.in-game-mode .pill-btn,
+            body.in-game-mode .leave-mini-btn { padding: 5px 11px; font-size: 11px; }
+            body.in-game-mode .header-sub-row { padding: 4px 10px; }
+        }
+
         .result-outcome-pill {
             display: inline-block;
             margin-top: 5px;
@@ -1950,6 +1982,10 @@
             let peerNextReady = false;
             let hasShownFinishModalForCurrentMatch = false;
 
+            // 修正1・2用ガードフラグ
+            let hasFinalizedRematchRole = false;
+            let hasNotifiedGuestJoin = false;
+
             let hostRetryTimer = null;
             let guestRetryTimer = null;
             let heartbeatTimer = null;
@@ -2668,7 +2704,6 @@
             function evaluateAiCandidateDanger(cx, cy, curX, aiCfg, activeVerticalLaneXs) {
                 let score = 0;
 
-                // 1. 敵弾の危険度（現在位置＋未来位置予測 t = 0.15s / 0.30s / 0.45s）
                 const lookahead = aiCfg.lookaheadSteps || [0.15, 0.30, 0.45];
                 const bulletMargin = aiCfg.bulletMargin || 0.03;
 
@@ -2676,7 +2711,6 @@
                     const b = danmaku.enemyBullets[i];
                     const hitSafe = b.r + bulletMargin;
 
-                    // 現在位置の距離チェック
                     const dx0 = cx - b.x;
                     const dy0 = cy - b.y;
                     const d0Sq = dx0 * dx0 + dy0 * dy0;
@@ -2690,7 +2724,6 @@
                         }
                     }
 
-                    // 未来予測位置の距離チェック
                     for (let s = 0; s < lookahead.length; s++) {
                         const t = lookahead[s];
                         const bx = b.x + b.vx * t;
@@ -2713,7 +2746,6 @@
                     }
                 }
 
-                // 2. レーザー・檻レーンの危険度（予告線段階から強いペナルティ）
                 const laserReact = aiCfg.laserReact || 0.85;
                 const laserMargin = aiCfg.laserMargin || 0.048;
 
@@ -2734,7 +2766,6 @@
                     }
                 }
 
-                // 照射中の檻レーンを横切る候補点は絶対に選ばない
                 for (let i = 0; i < activeVerticalLaneXs.length; i++) {
                     const lx = activeVerticalLaneXs[i];
                     if ((curX < lx && cx >= lx - 0.022) || (curX > lx && cx <= lx + 0.022)) {
@@ -2742,7 +2773,6 @@
                     }
                 }
 
-                // 3. 壁際ペナルティ（追い詰められないよう中央方向へ緩く引き戻す）
                 if (cx < 0.09) {
                     score += (0.09 - cx) * 600 * aiCfg.wallWeight;
                 } else if (cx > 0.91) {
@@ -2751,15 +2781,12 @@
                 const centerDist = Math.abs(cx - 0.5);
                 score += centerDist * centerDist * (aiCfg.wallWeight * 0.8);
 
-                // 4. 基本位置（Y = 0.84 付近）維持ペナルティ
                 const dyBase = cy - 0.84;
                 score += dyBase * dyBase * 220;
 
-                // 5. ボス正面ボーナス（安全な範囲で自動ショットを当てに行く）
                 const dxBoss = Math.abs(cx - danmaku.bossX);
                 score += dxBoss * aiCfg.aimWeight;
 
-                // 6. 微小な移動コスト（チャタリング・震え防止）
                 const moveDist = Math.hypot(cx - curX, cy - danmaku.playerY);
                 score += moveDist * 14;
 
@@ -2786,7 +2813,6 @@
                 const minY = 0.62;
                 const maxY = 0.90;
 
-                // グリッド探索で最安全の候補点(bestX, bestY)を決定
                 const cols = aiCfg.gridCols || 7;
                 const rows = aiCfg.gridRows || 3;
                 const radX = aiCfg.gridRadiusX || 0.11;
@@ -2813,7 +2839,6 @@
                     }
                 }
 
-                // 緊急ボム（決めボム）判定：回避不能な距離に敵弾または照射直前レーザーが迫っている場合
                 if (danmaku.playerBombs > 0 && danmaku.playerInvuln <= 0 && danmaku.aiBombCooldown <= 0) {
                     let imminentHit = false;
                     const panicDist = aiCfg.bombPanicDist || 0.038;
@@ -2860,12 +2885,10 @@
                     }
                 }
 
-                // 最適候補点へスムーズに2D移動
                 const smooth = Math.min(1, dt * (aiCfg.moveLerp || 8.0) * (aiCfg.playerSpeed || 1.0));
                 let nextX = curX + (bestX - curX) * smooth;
                 let nextY = curY + (bestY - curY) * smooth;
 
-                // 照射中の檻レーンを絶対に横切らないよう最終クランプ
                 for (let i = 0; i < activeVerticalLaneXs.length; i++) {
                     const lx = activeVerticalLaneXs[i];
                     const wallHalf = 0.014 + 0.022;
@@ -2883,13 +2906,11 @@
             function updateDanmakuSimulation(dt) {
                 danmaku.elapsed += dt;
 
-                // 背景スクロール
                 for (const s of danmaku.stars) {
                     s.y += s.v * dt;
                     if (s.y > 1) { s.y = 0; s.x = Math.random(); }
                 }
 
-                // ボス移動（速度上限 BOSS_MAX_SPEED）
                 const canControlBoss = (playMode !== 'online' || myColor === 1);
                 if (canControlBoss) {
                     const maxStep = BOSS_MAX_SPEED * dt;
@@ -2906,7 +2927,6 @@
                     }
                 }
 
-                // 受信側での指数補間（lerp）
                 if (playMode === 'online') {
                     const smooth = 1 - Math.exp(-18 * dt);
                     if (myColor === 2) {
@@ -2917,7 +2937,6 @@
                     }
                 }
 
-                // カウントダウン中
                 const nowMs = Date.now();
                 if (danmaku.matchStartAt > nowMs) {
                     const remSec = Math.ceil((danmaku.matchStartAt - nowMs) / 1000);
@@ -2933,7 +2952,6 @@
                     playSoundEffect('start');
                 }
 
-                // 時間差追撃イベント処理
                 for (let i = danmaku.scheduledEvents.length - 1; i >= 0; i--) {
                     const ev = danmaku.scheduledEvents[i];
                     ev.delay -= dt;
@@ -2954,7 +2972,6 @@
                     danmaku.bossBarrierTimer = Math.max(0, danmaku.bossBarrierTimer - dt);
                 }
 
-                // ボスMP自動回復＆CT減少
                 const mpRegen = BOSS_MP_REGEN * (danmaku.spellCardActive ? SPELL_MP_REGEN_MULT : 1.0);
                 danmaku.bossMp = Math.min(BOSS_MAX_MP, danmaku.bossMp + mpRegen * dt);
                 for (const k of Object.keys(danmaku.skillCd)) {
@@ -2964,7 +2981,6 @@
                 if (danmaku.playerInvuln > 0) danmaku.playerInvuln = Math.max(0, danmaku.playerInvuln - dt);
                 if (danmaku.flashAlpha > 0) danmaku.flashAlpha = Math.max(0, danmaku.flashAlpha - dt * 2.2);
 
-                // AI動作（AI戦時）
                 if (playMode === 'ai') {
                     const aiCfg = AI_LEVEL_CONFIG[selectedAiLevel] || AI_LEVEL_CONFIG.intermediate;
                     if (myColor === 2) {
@@ -2994,7 +3010,6 @@
                     }
                 }
 
-                // 自機自動ショット
                 danmaku.shotTimer -= dt;
                 if (danmaku.shotTimer <= 0) {
                     danmaku.shotTimer = PLAYER_SHOT_INTERVAL;
@@ -3002,7 +3017,6 @@
                     danmaku.playerBullets.push({ x: danmaku.playerX + 0.026, y: danmaku.playerY - 0.03, vy: -0.95 });
                 }
 
-                // 自機弾更新＆ボス被弾判定
                 for (let i = danmaku.playerBullets.length - 1; i >= 0; i--) {
                     const b = danmaku.playerBullets[i];
                     b.y += b.vy * dt;
@@ -3020,7 +3034,6 @@
                 const isPlayerAuthority = (playMode !== 'online' || myColor === 2);
                 const hitRadius = 0.011;
 
-                // 敵弾更新＆自機被弾判定
                 for (let i = danmaku.enemyBullets.length - 1; i >= 0; i--) {
                     const b = danmaku.enemyBullets[i];
                     b.x += b.vx * dt;
@@ -3040,7 +3053,6 @@
                     }
                 }
 
-                // レーザー・檻レーン更新＆線分判定
                 for (let i = danmaku.lasers.length - 1; i >= 0; i--) {
                     const l = danmaku.lasers[i];
                     l.elapsed += dt;
@@ -3064,7 +3076,6 @@
                     }
                 }
 
-                // ボムリング更新
                 for (let i = danmaku.bombRings.length - 1; i >= 0; i--) {
                     danmaku.bombRings[i].age += dt;
                     if (danmaku.bombRings[i].age >= danmaku.bombRings[i].duration) {
@@ -3072,7 +3083,6 @@
                     }
                 }
 
-                // フローティングテキスト更新
                 for (let i = danmaku.floatingTexts.length - 1; i >= 0; i--) {
                     const ft = danmaku.floatingTexts[i];
                     ft.age += dt;
@@ -3494,7 +3504,6 @@
                     ctx.fillRect(b.x * w - 2.5, b.y * h - 10, 5, 16);
                 }
 
-                // 予告線レーザー・檻レーン描画
                 for (const l of danmaku.lasers) {
                     const lx = l.x * w;
                     const ly = l.y * h;
@@ -3585,7 +3594,6 @@
                     ctx.restore();
                 }
 
-                // SPELL CARD! カットイン帯
                 if (danmaku.spellCardBannerTimer > 0) {
                     const p = danmaku.spellCardBannerTimer / 1.4;
                     const alpha = p < 0.25 ? p / 0.25 : (p > 0.85 ? (1 - p) / 0.15 : 1);
@@ -3616,7 +3624,6 @@
                     ctx.restore();
                 }
 
-                // LAST SPELL! カットイン帯
                 if (danmaku.lastSpellBannerTimer > 0) {
                     const p = danmaku.lastSpellBannerTimer / 1.9;
                     const alpha = p < 0.2 ? p / 0.2 : (p > 0.85 ? (1 - p) / 0.15 : 1);
@@ -3647,7 +3654,6 @@
                     ctx.restore();
                 }
 
-                // 左上HUD（残機・ボム残数）
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                 ctx.fillRect(8, 8, 128, 40);
                 ctx.font = 'bold 12px sans-serif';
@@ -3656,7 +3662,6 @@
                 ctx.fillStyle = '#fde047';
                 ctx.fillText('ボム: ' + '★'.repeat(danmaku.playerBombs) + '☆'.repeat(Math.max(0, PLAYER_MAX_BOMBS - danmaku.playerBombs)), 14, 41);
 
-                // カウントダウン演出（3 → 2 → 1 → START!）
                 const remMs = danmaku.matchStartAt - Date.now();
                 if (remMs > -550 && danmaku.matchStartAt > 0) {
                     ctx.save();
@@ -3922,7 +3927,7 @@
             }
 
             // =========================================================
-            // 7. P2P通信システム（既存構造を完全維持）
+            // 7. P2P通信システム（修正1・2のガード組み込み済み）
             // =========================================================
             function clearAllNetworkTimers() {
                 if (hostRetryTimer) { clearTimeout(hostRetryTimer); hostRetryTimer = null; }
@@ -3976,7 +3981,8 @@
                         initiatorColor: myColor,
                         hostColor: gameState.hostColor,
                         blackName: gameState.blackName,
-                        whiteName: gameState.whiteName
+                        whiteName: gameState.whiteName,
+                        matchSeq: gameState.matchSeq || 1
                     }
                 });
             }
@@ -4059,7 +4065,12 @@
                     saveSessionToStorage();
                 });
                 peer.on('connection', (incomingConn) => {
-                    if (conn && conn !== incomingConn && conn.open) {
+                    // 修正2: 既存接続が open かつ健全（PONG_STALE_MS未満）なら無条件に閉じない
+                    if (conn && conn !== incomingConn && conn.open && (Date.now() - lastPongAt < PONG_STALE_MS)) {
+                        try { incomingConn.close(); } catch (e) {}
+                        return;
+                    }
+                    if (conn && conn !== incomingConn) {
                         try { conn.close(); } catch (e) {}
                     }
                     setupConnectionHandlers(incomingConn);
@@ -4196,7 +4207,11 @@
                     const gName = sanitizeName(data.name, generateRandomAnimalNickname(myNickName));
                     if (gameState.hostColor === 1) gameState.whiteName = gName;
                     else gameState.blackName = gName;
-                    showToast(`${gName} が入室しました！`, 'success');
+                    // 修正2: 重複HELLO_GUESTによる入室トースト連発を防止
+                    if (!hasNotifiedGuestJoin) {
+                        hasNotifiedGuestJoin = true;
+                        showToast(`${gName} が入室しました！`, 'success');
+                    }
                     sendStateSync();
                     renderCurrentScreen();
                     return;
@@ -4211,7 +4226,7 @@
                 }
                 if (data.type === 'PLAYER_READY' && gameState) {
                     if (gameState.phase === 'finished') {
-                        applyRemoteRematchMeta({ inWaiting: true, ready: Boolean(data.ready), senderName: data.name });
+                        applyRemoteRematchMeta({ inWaiting: true, ready: Boolean(data.ready), senderName: data.name, matchSeq: gameState.matchSeq || 1 });
                         return;
                     }
                     if (isHost) {
@@ -4242,13 +4257,19 @@
                     return;
                 }
                 if (data.type === 'SYNC_STATE' && data.state) {
+                    const curSeq = (gameState && typeof gameState.matchSeq === 'number') ? gameState.matchSeq : 1;
+                    const incomingSeq = (typeof data.state.matchSeq === 'number') ? data.state.matchSeq : 1;
+                    // 修正1: 古いmatchSeqによる役割・状態の上書きを無視
+                    if (incomingSeq < curSeq) {
+                        return;
+                    }
                     const prevPhase = gameState ? gameState.phase : null;
                     gameState = Object.assign({}, data.state, {
                         blackReady: Boolean(data.state.blackReady),
                         whiteReady: Boolean(data.state.whiteReady)
                     });
                     myColor = isHost ? gameState.hostColor : (gameState.hostColor === 1 ? 2 : 1);
-                    if (data.rematchMeta) {
+                    if (data.rematchMeta && gameState.phase === 'finished') {
                         applyRemoteRematchMeta(data.rematchMeta);
                     }
                     if (data.battleMeta && gameState.phase === 'playing') {
@@ -4264,6 +4285,7 @@
                         localNextReady = false;
                         peerNextWaiting = false;
                         peerNextReady = false;
+                        hasFinalizedRematchRole = false;
                         hasShownFinishModalForCurrentMatch = false;
                         document.getElementById('resultModal').classList.add('hidden');
                         const syncStartAt = data.matchStartAt || gameState.matchStartAt || (Date.now() + COUNTDOWN_DURATION_MS);
@@ -4364,6 +4386,7 @@
                     gameState.phase = 'playing';
                     gameState.matchSeq = (gameState.matchSeq || 1) + 1;
                     gameState.matchStartAt = startAt;
+                    hasFinalizedRematchRole = false;
                     hasShownFinishModalForCurrentMatch = false;
                     resetDanmakuMatchState(startAt);
                     startDanmakuLoop();
@@ -4376,6 +4399,7 @@
                 gameState.phase = 'finished';
                 gameState.winner = winnerColor;
                 gameState.winReason = reasonText;
+                hasFinalizedRematchRole = false;
                 hasShownFinishModalForCurrentMatch = true;
 
                 const outcome = winnerColor === myColor ? 'victory' : 'defeat';
@@ -4459,31 +4483,49 @@
 
             function applyRemoteRematchMeta(meta) {
                 if (!meta || !gameState || gameState.phase !== 'finished') return;
+                const curSeq = (typeof gameState.matchSeq === 'number') ? gameState.matchSeq : 1;
+                // 修正1: 古いmatchSeqのREMATCH_STATUSを無視
+                if (typeof meta.matchSeq === 'number' && meta.matchSeq < curSeq) {
+                    return;
+                }
                 if (typeof meta.inWaiting === 'boolean') peerNextWaiting = meta.inWaiting;
                 if (typeof meta.ready === 'boolean') {
                     peerNextReady = meta.ready;
                     if (peerNextReady) peerNextWaiting = true;
                 }
-                if ((meta.hostColor === 1 || meta.hostColor === 2) && meta.hostColor !== gameState.hostColor) {
-                    applyRoleSwapInState(meta.hostColor);
-                }
-                if (isValidPlayerNickname(meta.blackName)) gameState.blackName = meta.blackName;
-                if (isValidPlayerNickname(meta.whiteName)) gameState.whiteName = meta.whiteName;
                 if (meta.mode) selectedRematchOption = meta.mode;
 
-                if (localNextReady && peerNextReady && isHost) {
+                if (!hasFinalizedRematchRole) {
+                    if ((meta.hostColor === 1 || meta.hostColor === 2) && meta.hostColor !== gameState.hostColor) {
+                        applyRoleSwapInState(meta.hostColor);
+                    }
+                    if (isValidPlayerNickname(meta.blackName)) gameState.blackName = meta.blackName;
+                    if (isValidPlayerNickname(meta.whiteName)) gameState.whiteName = meta.whiteName;
+                }
+
+                // 修正1: 両者が準備完了になった瞬間にホストが最終hostColorを1回だけ確定し、matchSeqをインクリメントしてSYNC_STATEを送信
+                if (localNextReady && peerNextReady && isHost && !hasFinalizedRematchRole) {
+                    hasFinalizedRematchRole = true;
                     const prevHost = gameState.hostColor;
+                    const finalHostColor = resolveNextHostColor(selectedRematchOption, prevHost, meta.initiatorColor || prevHost);
+                    if (finalHostColor !== prevHost) {
+                        applyRoleSwapInState(finalHostColor);
+                    }
+                    const nextSeq = curSeq + 1;
                     const startAt = Date.now() + COUNTDOWN_DURATION_MS;
+                    const hostName = gameState.hostColor === 1 ? gameState.blackName : gameState.whiteName;
+                    const guestName = gameState.hostColor === 1 ? gameState.whiteName : gameState.blackName;
                     gameState = buildInitialGameState({
-                        hostName: prevHost === 1 ? gameState.blackName : gameState.whiteName,
-                        guestName: prevHost === 1 ? gameState.whiteName : gameState.blackName,
-                        hostColor: prevHost,
+                        hostName,
+                        guestName,
+                        hostColor: finalHostColor,
                         phase: 'playing',
                         hostReady: true,
                         guestReady: true
                     });
+                    gameState.matchSeq = nextSeq;
                     gameState.matchStartAt = startAt;
-                    myColor = prevHost;
+                    myColor = finalHostColor;
                     localNextWaiting = false; localNextReady = false; peerNextWaiting = false; peerNextReady = false;
                     document.getElementById('resultModal').classList.add('hidden');
                     resetDanmakuMatchState(startAt);
@@ -4502,6 +4544,8 @@
                 getAudioContext();
                 playMode = 'online';
                 isHost = true;
+                hasNotifiedGuestJoin = false;
+                hasFinalizedRematchRole = false;
                 const roomId = generateSecureRoomId();
                 myNickName = getPlayerNameInput();
                 myColor = selectedLobbyColor === '2' ? 2 : (selectedLobbyColor === 'random' ? (Math.random() < 0.5 ? 1 : 2) : 1);
@@ -4517,6 +4561,8 @@
                 if (!roomId || roomId.length < 4) { showToast('有効なルームIDを入力してください', 'warning'); return; }
                 playMode = 'online';
                 isHost = false;
+                hasNotifiedGuestJoin = false;
+                hasFinalizedRematchRole = false;
                 myColor = 2;
                 myNickName = getPlayerNameInput();
                 gameState = buildInitialGameState({ hostName: '待機中...', guestName: myNickName, hostColor: 1, phase: 'waiting', hostReady: false, guestReady: false });
@@ -4541,6 +4587,8 @@
 
             function forceLeaveToLobby() {
                 intentionalLeave = true;
+                hasNotifiedGuestJoin = false;
+                hasFinalizedRematchRole = false;
                 if (playMode === 'online' && conn && conn.open) sendPacket({ type: 'PEER_LEFT' });
                 cleanupPeerOnly();
                 clearSavedSession();
@@ -4551,6 +4599,7 @@
                 switchView('lobby');
             }
 
+            // 修正3: タップ時の瞬間移動を廃止し、ドラッグ開始点からの相対移動量のみ加算
             function setupDanmakuInputEvents() {
                 const canvas = document.getElementById('danmaku-canvas');
                 const activeCanvasPointers = new Map();
@@ -4565,8 +4614,8 @@
 
                 const updatePlayerFocusState = () => {
                     let hasPlayerPointer = false;
-                    for (const role of activeCanvasPointers.values()) {
-                        if (role === 'player') {
+                    for (const info of activeCanvasPointers.values()) {
+                        if (info.role === 'player') {
                             hasPlayerPointer = true;
                             break;
                         }
@@ -4574,41 +4623,46 @@
                     danmaku.playerFocus = hasPlayerPointer;
                 };
 
-                const applyCanvasPointerMove = (role, clientX, clientY, isTouch) => {
-                    if (!gameState || gameState.phase !== 'playing') return;
-                    const { nx, ny } = getNormalizedPos(clientX, clientY, isTouch);
-                    if (role === 'boss') {
-                        danmaku.bossDragTargetX = Math.max(0.08, Math.min(0.92, nx));
-                    } else {
-                        danmaku.playerX = Math.max(0.05, Math.min(0.95, nx));
-                        danmaku.playerY = Math.max(0.28, Math.min(0.95, ny));
-                    }
-                };
-
                 canvas.addEventListener('pointerdown', (e) => {
                     if (!gameState || gameState.phase !== 'playing') return;
                     if (e.cancelable) e.preventDefault();
                     const isTouch = e.pointerType === 'touch';
                     const role = (myColor === 1) ? 'boss' : 'player';
-                    activeCanvasPointers.set(e.pointerId, role);
+                    const { nx, ny } = getNormalizedPos(e.clientX, e.clientY, isTouch);
+                    // pointerdown時には座標を変更せず、開始位置と元のキャラ座標のみ記録
+                    activeCanvasPointers.set(e.pointerId, {
+                        role,
+                        startX: nx,
+                        startY: ny,
+                        origX: role === 'boss' ? danmaku.bossX : danmaku.playerX,
+                        origY: role === 'boss' ? danmaku.bossY : danmaku.playerY
+                    });
                     if (role === 'player') danmaku.draggingPlayer = true;
                     updatePlayerFocusState();
                     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-                    applyCanvasPointerMove(role, e.clientX, e.clientY, isTouch);
                 });
 
                 canvas.addEventListener('pointermove', (e) => {
-                    if (!activeCanvasPointers.has(e.pointerId)) return;
+                    const info = activeCanvasPointers.get(e.pointerId);
+                    if (!info) return;
+                    if (!gameState || gameState.phase !== 'playing') return;
                     if (e.cancelable) e.preventDefault();
-                    const role = activeCanvasPointers.get(e.pointerId);
-                    applyCanvasPointerMove(role, e.clientX, e.clientY, e.pointerType === 'touch');
+                    const { nx, ny } = getNormalizedPos(e.clientX, e.clientY, e.pointerType === 'touch');
+                    const dx = nx - info.startX;
+                    const dy = ny - info.startY;
+                    if (info.role === 'boss') {
+                        danmaku.bossDragTargetX = Math.max(0.08, Math.min(0.92, info.origX + dx));
+                    } else {
+                        danmaku.playerX = Math.max(0.05, Math.min(0.95, info.origX + dx));
+                        danmaku.playerY = Math.max(0.28, Math.min(0.95, info.origY + dy));
+                    }
                 });
 
                 const releaseCanvasPointer = (e) => {
-                    if (!activeCanvasPointers.has(e.pointerId)) return;
-                    const role = activeCanvasPointers.get(e.pointerId);
+                    const info = activeCanvasPointers.get(e.pointerId);
+                    if (!info) return;
                     activeCanvasPointers.delete(e.pointerId);
-                    if (role === 'boss') danmaku.bossDragTargetX = null;
+                    if (info.role === 'boss') danmaku.bossDragTargetX = null;
                     try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
                     updatePlayerFocusState();
                     danmaku.draggingPlayer = danmaku.playerFocus;
@@ -4721,7 +4775,7 @@
                         } else {
                             triggerAutoReconnect();
                         }
-                        if (localNextReady && peerNextReady && isHost) applyRemoteRematchMeta({ inWaiting: true, ready: true });
+                        if (localNextReady && peerNextReady && isHost) applyRemoteRematchMeta({ inWaiting: true, ready: true, matchSeq: gameState.matchSeq || 1 });
                         return;
                     }
                     if (isHost) {
